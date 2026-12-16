@@ -43,24 +43,6 @@ Player colors come from [Color Hunt](https://colorhunt.co)'s most liked palettes
   launcher, reset all
 - Survives restarts, screen stays on during play
 
-## What's new in 1.0.1
-
-- **Menu and player screen** more opaque: the table no longer shows through
-- **Wallpaper** to match the app (see below)
-
-## What's new in 1.0.0
-
-- **Arcanoide**: new app icon, and a mascot on the new game screen, the menu and the player screen
-  (in the player's own color)
-- **Colors**: 18 livelier presets
-  and a "custom" strip of 48 hues on the player screen
-- **Mini map**: drawn on black like the table, so a color like the tile's stays apart
-- **Reset all**: clears names, colors, the game and the setup choices, after a confirm dialog
-- **Exit to launcher** opens any other home app
-- **Kill** shows only on the player screen's game tab
-- **Version** shown in the menu
-- Installs on recent Android (target SDK 34)
-
 ## Download
 
 Get `mtg-launcher-<version>.apk` from the [latest release](https://github.com/BlazeRed/mtg-launcher/releases/latest),
