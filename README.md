@@ -11,6 +11,21 @@ no network, no permissions, no ads.
 
 Meet **arcanoide**, the Android robot under a wizard hat: app icon and mascot.
 
+## Screenshots
+
+| New game | Table (4 players) |
+|---|---|
+| ![New game: players and starting life](docs/screenshots/setup.png) | ![Four tiles facing their players, with a running -7 delta](docs/screenshots/table.png) |
+| **Menu** | **Player screen** |
+| ![Menu: game, dice and system actions](docs/screenshots/menu.png) | ![Commander damage from each opponent and extra counters](docs/screenshots/player.png) |
+
+## Design
+
+Flat and type-first, inspired by Microsoft's **Metro** design language (the Windows Phone look):
+Roboto Light for big numbers and titles, lowercase labels, no shadows or gradients, line icons.
+Player colors come from [Color Hunt](https://colorhunt.co)'s most liked palettes. Rules and tokens:
+[`docs/DESIGN.md`](docs/DESIGN.md).
+
 ## What it does
 
 - 2 to 6 players, seated around the table, each tile facing its player
@@ -29,14 +44,19 @@ Meet **arcanoide**, the Android robot under a wizard hat: app icon and mascot.
 
 - **Arcanoide**: new app icon, and a mascot on the new game screen, the menu and the player screen
   (in the player's own color)
-- **Colors**: 18 livelier presets (picked from Color Hunt's most liked palettes, with a real red)
+- **Colors**: 18 livelier presets
   and a "custom" strip of 48 hues on the player screen
 - **Mini map**: drawn on black like the table, so a color like the tile's stays apart
 - **Reset all**: clears names, colors, the game and the setup choices, after a confirm dialog
-- **Exit to launcher** opens any other home app, not only the ASUS one
+- **Exit to launcher** opens any other home app
 - **Kill** shows only on the player screen's game tab
 - **Version** shown in the menu
 - Installs on recent Android (target SDK 34)
+
+## Download
+
+Get `mtg-launcher.apk` from the [latest release](https://github.com/BlazeRed/mtg-launcher/releases/latest),
+then follow "Install on another device" below. No need to build.
 
 ## Build
 
