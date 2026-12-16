@@ -7,6 +7,9 @@ the table, play.
 Runs on Android 6.0 and up (tested on 6.0.1; targets Android 14, so recent versions accept it):
 no network, no permissions, no ads.
 
+Free to use. Built mainly for a 4:3 landscape tablet (8", 2048x1536): on screens with other
+proportions, such as phones or 16:9 tablets, some layouts may look off.
+
 <img src="docs/mascot.svg" alt="Arcanoide, the app's mascot" width="96">
 
 Meet **arcanoide**, the Android robot under a wizard hat: app icon and mascot.
@@ -39,6 +42,11 @@ Player colors come from [Color Hunt](https://colorhunt.co)'s most liked palettes
 - Round menu button where the tiles meet: new game, restart, dice, Android settings, exit to
   launcher, reset all
 - Survives restarts, screen stays on during play
+
+## What's new in 1.0.1
+
+- **Menu and player screen** more opaque: the table no longer shows through
+- **Wallpaper** to match the app (see below)
 
 ## What's new in 1.0.0
 

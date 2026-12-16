@@ -20,7 +20,7 @@ final class Ui {
     static final int HINT = 0x99FFFFFF;     // faint "−"/"+" on tiles
     static final int FIELD = 0xFFBFBFBF;    // text field background (black text)
     static final int OUT = 0xA1000000;      // over a tile whose player is out
-    static final int SCRIM = 0xEB000000;    // behind popups
+    static final int SCRIM = 0xF5000000;    // behind popups (96%)
 
     /**
      * Player palette: lively colors picked from Color Hunt's most liked palettes (some darkened a
