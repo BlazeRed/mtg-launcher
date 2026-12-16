@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Build a signed debug APK without Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner.
+# Usage: ./build.sh            build build/mtg-launcher.apk
+#        ./build.sh install    build and install on the connected device (adb)
+set -euo pipefail
+cd "$(dirname "$0")"
+
+SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
+BT="$SDK/build-tools/36.1.0"
+JAR="$SDK/platforms/android-36/android.jar"   # compile-only; code must stick to API <= 23
+OUT=build
+
+rm -rf "$OUT" && mkdir -p "$OUT/classes"
+
+"$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest AndroidManifest.xml \
+    --min-sdk-version 23 --target-sdk-version 23
+
+javac -nowarn -source 8 -target 8 -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" -d "$OUT/classes" \
+    $(find src -name '*.java') 2>&1 | grep -v 'bootstrap classpath' || true
+[ -n "$(find "$OUT/classes" -name '*.class')" ] || { echo "javac failed"; exit 1; }
+
+"$BT/d8" --min-api 23 --lib "$JAR" --output "$OUT" $(find "$OUT/classes" -name '*.class')
+(cd "$OUT" && zip -q unsigned.apk classes.dex)
+
+"$BT/zipalign" -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
+
+[ -f debug.keystore ] || keytool -genkeypair -keystore debug.keystore -storepass android \
+    -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 10000 \
+    -dname "CN=MTG Launcher Debug" >/dev/null 2>&1
+"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android \
+    --out "$OUT/mtg-launcher.apk" "$OUT/aligned.apk"
+
+echo "OK: $OUT/mtg-launcher.apk"
+[ "${1:-}" = install ] && adb install -r "$OUT/mtg-launcher.apk"
+exit 0

@@ -1,0 +1,78 @@
+# MTG Launcher
+
+Native life counter for Magic: The Gathering, built for an old tablet dedicated to game nights,
+running in kiosk mode (the app is the launcher/Home).
+
+## Why it exists
+- Lifetap (the usual app) requires Android 7+ → cannot be installed.
+- lifecounter.app (web version `?force=true`): no offline support (the bundle deliberately
+  unregisters its service worker and clears the `lotus-*` caches) and its CSS is not supported
+  by the tablet's Chrome → unusable. Discarded.
+- Reverse engineering Lifetap discarded (third-party code/ToS); own app is simpler.
+
+## Target device
+- ASUS ZenPad S 8.0 Z580CA, model `P01MA`, adb serial `F9NPFP155111`.
+- Android **6.0.1 (API 23)**, CPU **x86** (abilist: x86, armeabi-v7a, armeabi via Houdini).
+- System Chrome 55 (old). No third-party apps installed.
+- 8" 2048x1536 display, used flat on the table (players sit around the tablet).
+
+## Debloat already done (session 2026-12-16)
+- On Android 6 `pm disable-user` gives `Permission Denial` and `pm hide` needs root:
+  only `pm uninstall -k --user 0 <pkg>` works. Restore = **factory reset**
+  (`install-existing` does not exist on API 23).
+- Removed (40): com.facebook.katana com.facebook.appmanager com.facebook.orca
+  com.facebook.system com.instagram.android com.ironsource.appcloud.oobe.asus
+  android.autoinstalls.config.asus.pai com.asus.calculator com.asus.camera com.asus.contacts
+  com.asus.deskclock com.asus.DLNA com.asus.ephotoburst com.asus.filemanager com.asus.gallery
+  com.asus.ia.asusapp com.asus.instantpage com.asus.kidslauncher com.asus.easylauncher
+  com.asus.livedemo com.asus.livedemoservice com.asus.loguploader com.asus.playto
+  com.asus.quickmemo com.asus.quickmemoservice com.asus.sharerim com.asus.linkrim.service
+  com.asus.smartcrop com.asus.soundrecorder com.asus.task com.asus.taskwidget
+  com.asus.userfeedback com.asus.visualmaster com.asus.weathertime com.asus.UpdateLauncher
+  com.asus.systemupdate com.android.galaxy4 com.android.noisefield com.android.phasebeam
+  com.android.wallpaper.holospiral
+- Google apps **left on purpose**: the user disables them by hand from Settings → Apps
+  (reversible). Do not remove them via adb without asking.
+- Kept: system, ASUS launcher (`com.asus.launcher`, fallback), keyboard, Settings, Play Store,
+  GMS, WebView, Chrome.
+
+## Requirements agreed with the user
+- Players: **2 to 6**, chosen at game start; layout around the table (tiles rotated toward
+  each player: 180° for the opposite side, 90° for the short sides with 5-6 players).
+- Selectable starting life: **20 / 30 / 40**.
+- Features:
+  - +1 / -1 on tap (top/bottom half of the tile), long press ±10 (todo).
+  - **Commander damage** from each opponent (loss at 21; the damage also reduces life).
+  - **Poison** (loss at 10).
+  - **d20 / coin / random first player**.
+  - **Life history**: temporary visible delta (e.g. "-7") that resets after ~2 s without taps,
+    plus a browsable log.
+- **Kiosk**: the app is a launcher (category HOME). Back disabled. Needs a hidden menu
+  (e.g. long press in a corner / gesture) for: new game, settings, opening
+  Android Settings (Wi-Fi, etc.).
+- Screen always on while in use (`FLAG_KEEP_SCREEN_ON`, already present).
+- Fully offline, no permissions.
+
+## Current state
+Working, compiled skeleton: 4 fixed players at 40, 2x2 grid, top row rotated 180°,
+tap top half +1 / bottom half -1, Back ignored, HOME intent-filter present.
+Not yet installed on the tablet.
+
+## Build (no Gradle)
+- Toolchain: JDK 17, `~/Android/Sdk` with build-tools 36.1.0 and platform android-36
+  (used only as compile jar: **use API ≤ 23 only**).
+- `./build.sh` → `build/mtg-launcher.apk` (aapt2 link → javac -source 8 + core-lambda-stubs →
+  d8 --min-api 23 → zipalign → apksigner with `debug.keystore` generated on first build).
+- `./build.sh install` → build + `adb install -r`.
+- UI built entirely in Java code (no resources/XML layouts, no libraries, no AndroidX).
+- After the first install: press Home on the tablet and pick "MTG Launcher" → "Always".
+
+## Next steps
+1. Setup screen: 2-6 players, life 20/30/40, random "who starts".
+2. Layouts for 2/3/4/5/6 players with correct rotations (90° tiles must be sized with width and
+   height swapped: use a custom ViewGroup that rotates the canvas).
+3. Long press ±10, temporary delta, history.
+4. Per-tile overlay: poison and commander damage.
+5. Dice/coin, hidden menu, state saving (SharedPreferences) to survive restarts.
+6. Optional via adb: `settings put global stay_on_while_plugged_in 3`, rotation locked,
+   notifications disabled.
