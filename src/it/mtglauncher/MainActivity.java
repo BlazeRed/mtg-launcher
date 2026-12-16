@@ -196,7 +196,7 @@ public class MainActivity extends Activity {
 
     /**
      * Player screen, rotated toward the tile's player. Top (priority): table map with the
-     * commander damage taken from each opponent, left half of a seat -1, right half +1.
+     * commander damage taken from each opponent, "−"/"+" buttons per seat (tap ±1, hold ±10).
      * Below: poison, extra counters, Kill/Revive, Close. Changes apply at once; a tap outside
      * also closes it. ponytail: future per-player settings go here.
      */
@@ -220,16 +220,42 @@ public class MainActivity extends Activity {
             @Override protected void onDraw(Canvas c) {
                 map.draw(c);
             }
-            @Override public boolean onTouchEvent(MotionEvent e) {
-                if (e.getActionMasked() != MotionEvent.ACTION_UP) return true;
-                int src = map.opponentAt(e.getX(), e.getY());
-                if (src < 0) return true;
+            // Same as the tile: tap a button ±1, hold it ±10 every LONG_PRESS_MS.
+            int src, step;
+            boolean held;
+            final Runnable repeat = new Runnable() {
+                @Override public void run() {
+                    held = true;
+                    damage(10 * step);
+                    postDelayed(this, TileView.LONG_PRESS_MS);
+                }
+            };
+
+            void damage(int d) {
                 int before = game.life[p];
-                game.changeCommander(p, src, map.stepAt(src, e.getX()));
+                game.changeCommander(p, src, d);
                 tile.lifeChanged(game.life[p] - before);
                 tile.refresh(); // mini map, even when life did not change (damage already 0)
                 map.update();
                 invalidate();
+            }
+
+            @Override public boolean onTouchEvent(MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        src = map.opponentAt(e.getX(), e.getY());
+                        step = src < 0 ? 0 : map.buttonAt(src, e.getX(), e.getY());
+                        held = false;
+                        if (step != 0) postDelayed(repeat, TileView.LONG_PRESS_MS);
+                        break;
+                    case MotionEvent.ACTION_UP:
+                        removeCallbacks(repeat);
+                        if (step != 0 && !held) damage(step);
+                        break;
+                    case MotionEvent.ACTION_CANCEL:
+                        removeCallbacks(repeat);
+                        break;
+                }
                 return true;
             }
         };

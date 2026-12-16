@@ -14,7 +14,8 @@ import android.view.View;
  */
 public class TileView extends View {
 
-    private static final int LONG_PRESS_MS = 500, DELTA_CLEAR_MS = 2000;
+    static final int LONG_PRESS_MS = 500;
+    private static final int DELTA_CLEAR_MS = 2000;
     private static final int OUT_DIM = 0xA0000000;
 
     private final GameState game;

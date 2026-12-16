@@ -60,8 +60,8 @@ card search, Planechase / Archenemy / Bounty, custom images, anything online.
   *Test:* rule in T2 + visual check.
 - **T10 Commander damage (table map).** Each tile shows a mini map of the table under the life
   total (as seen by that player): every opponent's seat in their color with the damage they dealt.
-  Tap on the mini map opens the player screen: a big map on top (priority), left half of a seat
-  -1, right half +1; damage also reduces life; loss at 21 from one source.
+  Tap on the mini map opens the player screen: a big map on top (priority), "−"/"+" buttons in
+  each opponent's seat, same use as the tile (tap ±1, hold ±10); damage also reduces life; loss at 21 from one source.
   *Test:* rules in T2 + map correct at every rotation and player count.
 - **T11 Kill / unkill.** Manual concede/eliminate and undo.
   *Test:* tile dimmed/restored, state kept.
