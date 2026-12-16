@@ -11,7 +11,7 @@ Built for Android 6.0 and up: no network, no permissions, no ads.
 - 2 to 6 players, seated around the table, each tile facing its player
 - Starting life 20, 30 or 40
 - Tap to add or remove life, long press for ±10
-- Running delta ("-7") and life history
+- Running delta ("-7") that clears after a few seconds
 - Commander damage and poison counters
 - d20, coin flip, random first player
 - Hidden menu for new game and settings

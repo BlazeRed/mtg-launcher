@@ -77,13 +77,3 @@ Task plan and progress: `docs/TASKS.md` (M0–M5 done).
   to `/data/local/tmp` and `adb shell pm install -r` it.
 - UI built entirely in Java code (no resources/XML layouts, no libraries, no AndroidX).
 - After the first install: press Home on the tablet and pick "MTG Launcher" → "Always".
-
-## Next steps
-1. Setup screen: 2-6 players, life 20/30/40, random "who starts".
-2. Layouts for 2/3/4/5/6 players with correct rotations (90° tiles must be sized with width and
-   height swapped: use a custom ViewGroup that rotates the canvas).
-3. Long press ±10, temporary delta, history.
-4. Per-tile overlay: poison and commander damage.
-5. Dice/coin, hidden menu, state saving (SharedPreferences) to survive restarts.
-6. Optional via adb: `settings put global stay_on_while_plugged_in 3`, rotation locked,
-   notifications disabled.

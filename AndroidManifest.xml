@@ -13,7 +13,7 @@
         <!-- HOME category: the app can be chosen as launcher (kiosk). -->
         <activity
             android:name=".MainActivity"
-            android:screenOrientation="sensorLandscape"
+            android:screenOrientation="userLandscape"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
