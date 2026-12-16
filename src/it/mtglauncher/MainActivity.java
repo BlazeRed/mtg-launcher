@@ -5,6 +5,8 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -323,8 +325,7 @@ public class MainActivity extends Activity {
         row = clear(LinearLayout.HORIZONTAL);
         left.addView(row);
         row.addView(holdAction("android settings", Icons.COG, new Intent(Settings.ACTION_SETTINGS)));
-        row.addView(holdAction("exit to launcher", Icons.EXIT,
-            new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage("com.asus.launcher")));
+        row.addView(holdAction("exit to launcher", Icons.EXIT, otherLauncher()));
         row.addView(action("reset all", Icons.BIN, v -> confirm("reset everything?",
             "Names, colors, counters and results are deleted, and the game ends. This cannot be undone.",
             "reset", this::resetAll)));
@@ -341,6 +342,16 @@ public class MainActivity extends Activity {
         row.addView(sign, gl);
         sign.addView(text(Mascot.NAME, Ui.BODY, Ui.REGULAR, Ui.TEXT));
         sign.addView(text("mtg launcher", Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM));
+        sign.addView(text("v" + versionName(), Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM));
+    }
+
+    /** versionName from the manifest (the one place to bump it, with versionCode). */
+    private String versionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            return "?"; // ponytail: cannot happen for our own package
+        }
     }
 
     /** Back to a fresh install: default seats, setup choices and no game; ends on the setup screen. */
@@ -386,7 +397,23 @@ public class MainActivity extends Activity {
         return t;
     }
 
-    /** Leaves the kiosk: only a long press starts the intent; the caption says so. */
+    /**
+     * Any Home app but this one: that app directly when it is the only one, else Android's chooser
+     * (on Android 6 it lists this app too). Null when there is none.
+     */
+    private Intent otherLauncher() {
+        Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        Intent only = null;
+        int others = 0;
+        for (ResolveInfo r : getPackageManager().queryIntentActivities(home, 0)) {
+            if (r.activityInfo.packageName.equals(getPackageName())) continue;
+            others++;
+            only = new Intent(home).setClassName(r.activityInfo.packageName, r.activityInfo.name);
+        }
+        return others == 0 ? null : others == 1 ? only : Intent.createChooser(home, "launcher");
+    }
+
+    /** Leaves the kiosk: only a long press starts the intent (null: "not available"); the caption says so. */
     private LinearLayout holdAction(String label, Path icon, final Intent intent) {
         final LinearLayout box = clear(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -396,6 +423,7 @@ public class MainActivity extends Activity {
         final TextView caption = text("hold to open", Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM);
         t.setOnLongClickListener(v -> {
             try {
+                if (intent == null) throw new ActivityNotFoundException();
                 startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (ActivityNotFoundException e) {
                 caption.setText("not available");

@@ -17,10 +17,12 @@ javac -nowarn -source 8 -target 8 -d "$OUT/test" src/it/mtglauncher/GameState.ja
     | grep -v 'bootstrap classpath' || true
 java -cp "$OUT/test" GameStateCheck
 
+# Target 34: installable on Android 15+ (needs >= 24). Not 35/36: they force edge-to-edge and
+# predictive Back (onBackPressed no longer called on 16), which would break the kiosk.
 # Only resource: the launcher icon (res/mipmap-*, rendered from docs/mascot.svg).
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest AndroidManifest.xml \
-    --min-sdk-version 23 --target-sdk-version 23 "$OUT/res.zip"
+    --min-sdk-version 23 --target-sdk-version 34 "$OUT/res.zip"
 
 # javac may write some classes even when it fails: its exit status decides, not the output folder.
 javac_ok=0

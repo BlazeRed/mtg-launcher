@@ -71,6 +71,13 @@ Task plan and progress: `docs/TASKS.md` (M0–M5 done).
 ## Build (no Gradle)
 - Toolchain: JDK 17, `~/Android/Sdk` with build-tools 36.1.0 and platform android-36
   (used only as compile jar: **use API ≤ 23 only**).
+- minSdk 23, **targetSdk 34**: installable on Android 15+ (needs ≥ 24). Not 35/36: they force
+  edge-to-edge and predictive Back (`onBackPressed` not called on Android 16), breaking the kiosk.
+  Target ≥ 31 needs `android:exported`; ≥ 30 needs `<queries>` to see other Home apps.
+- Version: `versionName` (semver, shown in the menu under "mtg launcher") and `versionCode` (+1 every
+  release) in `AndroidManifest.xml`, the only place.
+- The APK runs on other devices too (no native code). Updates need the same `debug.keystore`
+  (git-ignored: keep a backup). "exit to launcher" finds any other Home app (chooser if several).
 - `./build.sh` → `build/mtg-launcher.apk` (aapt2 link → javac -source 8 + core-lambda-stubs →
   d8 --min-api 23 → zipalign → apksigner with `debug.keystore` generated on first build).
 - `./build.sh install` → build + `adb install -r`. If it hangs on the tablet: `adb push` the APK

@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="it.mtglauncher"
-    android:versionCode="1"
-    android:versionName="0.1">
+    android:versionCode="2"
+    android:versionName="1.0.0">
+
+    <!-- Android 11+: lets "exit to launcher" see the other Home apps. Ignored on Android 6. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
 
     <application
         android:label="MTG Launcher"
@@ -13,6 +21,7 @@
         <!-- HOME category: the app can be chosen as launcher (kiosk). -->
         <activity
             android:name=".MainActivity"
+            android:exported="true"
             android:screenOrientation="userLandscape"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|keyboardHidden">
