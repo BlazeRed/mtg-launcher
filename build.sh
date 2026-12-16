@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build a signed debug APK without Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner.
-# Usage: ./build.sh            build build/mtg-launcher.apk
+# Usage: ./build.sh            build build/mtg-launcher-<versionName>.apk
 #        ./build.sh install    build and install on the connected device (adb)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -9,6 +9,8 @@ SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
 BT="$SDK/build-tools/36.1.0"
 JAR="$SDK/platforms/android-36/android.jar"   # compile-only; code must stick to API <= 23
 OUT=build
+VERSION=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
+APK="$OUT/mtg-launcher-$VERSION.apk"
 
 rm -rf "$OUT" && mkdir -p "$OUT/classes" "$OUT/test"
 
@@ -40,8 +42,8 @@ grep -v 'bootstrap classpath' "$OUT/javac.log" || true
     -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=MTG Launcher Debug" >/dev/null 2>&1
 "$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android \
-    --out "$OUT/mtg-launcher.apk" "$OUT/aligned.apk"
+    --out "$APK" "$OUT/aligned.apk"
 
-echo "OK: $OUT/mtg-launcher.apk"
-[ "${1:-}" = install ] && adb install -r "$OUT/mtg-launcher.apk"
+echo "OK: $APK"
+[ "${1:-}" = install ] && adb install -r "$APK"
 exit 0

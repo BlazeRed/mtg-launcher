@@ -79,7 +79,7 @@ Task plan and progress: `docs/TASKS.md` (M0–M6 done, release 1.0.0).
   release) in `AndroidManifest.xml`, the only place.
 - The APK runs on other devices too (no native code). Updates need the same `debug.keystore`
   (git-ignored: keep a backup). "exit to launcher" finds any other Home app (chooser if several).
-- `./build.sh` → `build/mtg-launcher.apk` (aapt2 link → javac -source 8 + core-lambda-stubs →
+- `./build.sh` → `build/mtg-launcher-<versionName>.apk` (aapt2 link → javac -source 8 + core-lambda-stubs →
   d8 --min-api 23 → zipalign → apksigner with `debug.keystore` generated on first build).
 - `./build.sh install` → build + `adb install -r`. If it hangs on the tablet: `adb push` the APK
   to `/data/local/tmp` and `adb shell pm install -r` it.

@@ -63,7 +63,7 @@ Player colors come from [Color Hunt](https://colorhunt.co)'s most liked palettes
 
 ## Download
 
-Get `mtg-launcher.apk` from the [latest release](https://github.com/BlazeRed/mtg-launcher/releases/latest),
+Get `mtg-launcher-<version>.apk` from the [latest release](https://github.com/BlazeRed/mtg-launcher/releases/latest),
 then follow "Install on another device" below. No need to build.
 
 ## Build
@@ -76,7 +76,7 @@ Needs JDK 17 and the Android SDK. Gradle is not required.
 
 ## Install on another device
 
-`./build.sh` writes `build/mtg-launcher.apk`. Install it with `adb install -r`, or copy it to the
+`./build.sh` writes `build/mtg-launcher-<version>.apk`. Install it with `adb install -r`, or copy it to the
 device and open it (allow installs from unknown sources first). The first time you press Home,
 Android asks which launcher to use: pick MTG Launcher for kiosk mode, or your usual one to keep it
 as a normal app.
