@@ -4,18 +4,39 @@ An offline life counter for Magic: The Gathering that turns an old Android table
 dedicated game-night device. The app replaces the home screen: turn on the tablet, lay it on
 the table, play.
 
-Built for Android 6.0 and up: no network, no permissions, no ads.
+Runs on Android 6.0 and up (tested on 6.0.1; targets Android 14, so recent versions accept it):
+no network, no permissions, no ads.
+
+<img src="docs/mascot.svg" alt="Arcanoide, the app's mascot" width="96">
+
+Meet **arcanoide**, the Android robot under a wizard hat: app icon and mascot.
 
 ## What it does
 
 - 2 to 6 players, seated around the table, each tile facing its player
 - Starting life 20, 30 or 40
-- Tap to add or remove life, long press for ±10
+- Tap to add or remove life, long press for ±10, tap the middle of the tile to type a new total
 - Running delta ("-7") that clears after a few seconds
-- Commander damage and poison counters
-- d20, coin flip, random first player
-- Hidden menu for new game and settings
+- Commander damage from every opponent, on a mini map of the table
+- Poison, experience, commander tax, monarch, initiative and ascend
+- Coin, d4 to d20, random first player
+- Player names and colors: 18 presets plus a strip of custom hues, all readable with white text
+- Round menu button where the tiles meet: new game, restart, dice, Android settings, exit to
+  launcher, reset all
 - Survives restarts, screen stays on during play
+
+## What's new in 1.0.0
+
+- **Arcanoide**: new app icon, and a mascot on the new game screen, the menu and the player screen
+  (in the player's own color)
+- **Colors**: 18 livelier presets (picked from Color Hunt's most liked palettes, with a real red)
+  and a "custom" strip of 48 hues on the player screen
+- **Mini map**: drawn on black like the table, so a color like the tile's stays apart
+- **Reset all**: clears names, colors, the game and the setup choices, after a confirm dialog
+- **Exit to launcher** opens any other home app, not only the ASUS one
+- **Kill** shows only on the player screen's game tab
+- **Version** shown in the menu
+- Installs on recent Android (target SDK 34)
 
 ## Build
 
@@ -24,3 +45,13 @@ Built for Android 6.0 and up: no network, no permissions, no ads.
 ```
 
 Needs JDK 17 and the Android SDK. Gradle is not required.
+
+## Install on another device
+
+`./build.sh` writes `build/mtg-launcher.apk`. Install it with `adb install -r`, or copy it to the
+device and open it (allow installs from unknown sources first). The first time you press Home,
+Android asks which launcher to use: pick MTG Launcher for kiosk mode, or your usual one to keep it
+as a normal app.
+
+Updates must be signed with the same `debug.keystore` that `build.sh` created on first build:
+keep a backup of it, or reinstall from scratch (saved names and colors are lost).
