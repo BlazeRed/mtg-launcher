@@ -44,54 +44,64 @@ card search, Planechase / Archenemy / Bounty, custom images, anything online.
 
 ## M2 — Life
 
-- **T6 Long press ±10.** Repeat while the finger stays down. Tap zones: right half +1, left half -1
+- ✅ **T6 Long press ±10.** Repeat while the finger stays down. Tap zones: right half +1, left half -1
   (player's frame), with faint "−"/"+" hints on the sides.
   *Test:* on device.
-- **T7 Temporary delta.** Shows e.g. "-7"; taps add up; resets after ~2 s without taps
+- ✅ **T7 Temporary delta.** Shows e.g. "-7"; taps add up; resets after ~2 s without taps
   (`postDelayed`, no fade).
   *Test:* fast taps sum, pause clears.
-- **T8 Numeric keypad.** Tap on the middle band of the tile (20% of its width, around the life
+- ✅ **T8 Numeric keypad.** Tap on the middle band of the tile (20% of its width, around the life
   total) opens a keypad, rotated toward the player, to set life directly.
   *Test:* entered value replaces life; cancel keeps the old value.
 
 ## M3 — Counters
 
-- **T9 Poison.** Poison counter on each tile; at 10 the player is out (tile dimmed).
+- ✅ **T9 Poison.** Poison counter on each tile; at 10 the player is out (tile dimmed).
   *Test:* rule in T2 + visual check.
-- **T10 Commander damage (table map).** Each tile shows a mini map of the table under the life
+- ✅ **T10 Commander damage (table map).** Each tile shows a mini map of the table under the life
   total (as seen by that player): every opponent's seat in their color with the damage they dealt.
   Tap on the mini map opens the player screen: a big map on top (priority), "−"/"+" buttons in
   each opponent's seat, same use as the tile (tap ±1, hold ±10); damage also reduces life; loss at 21 from one source.
   *Test:* rules in T2 + map correct at every rotation and player count.
-- **T11 Kill / unkill.** Manual concede/eliminate and undo.
+- ✅ **T11 Kill / unkill.** Manual concede/eliminate and undo.
   *Test:* tile dimmed/restored, state kept.
-- **T12 Extra counters.** Commander tax, energy, experience, storm. A counter shows on the
-  tile only when it is above 0 (no per-player show/hide setting).
-  *Test:* values change and persist; hidden counters take no space.
+- ✅ **T12 Markers.** Monarch and initiative (one holder at a time: taking one moves it),
+  ascend (per player) as toggles; poison, experience, commander tax (+2 per tap), never below 0. Shown on the tile as icons
+  (top-left) only when active / above 0; poison and experience with their number.
+  *Test:* rules in T2 (monarch/initiative move) + visual check.
 
-Done as one player screen per tile (tap on the mini map opens it): commander damage map on top,
-then poison, extra counters, Kill/Revive, Close. Seat geometry comes from `Seats` (one source for
-the table layout and the maps, checked at build time). Future per-player settings go in this
-screen.
+Done as one player screen per tile (tap on the mini map opens it), two tabs: "game" = commander
+damage map (left half of a seat -1, right half +1, hold ±10) with a markers column beside it
+(room for a second column), "player" = name and color (12 colors). Kill/Revive and Close in the
+header. Tiles show "player N" until a name is set. Seat geometry comes from `Seats` (one source
+for the table layout and the maps, checked at build time).
 
 ## M4 — Tools and kiosk
 
-- **T13 Central menu button.** Small round button drawn at the center of the screen, where the
+- ✅ **T13 Central menu button.** Small round button drawn at the center of the screen, where the
   tiles meet (overlay, does not take space from tiles). Tap opens the game/settings menu:
   - Game: new game (back to setup), restart with same settings, high roll, coin/dice.
-  - General settings: show/hide extra counters by default, Android Settings (Wi-Fi etc.),
-    exit to the ASUS launcher. Android Settings and exit need a long press (or confirm) so
+  - General settings: Android Settings (Wi-Fi etc.), exit to the ASUS launcher.
+    (Show/hide extra counters dropped: T12 already hides counters at 0.) Android Settings and exit need a long press (or confirm) so
     players do not leave the kiosk by mistake.
   The menu opens fixed toward one long side of the tablet (no rotation per player).
   The button stays out of the tiles' touch areas so a life tap never opens the menu.
   *Test:* button visible and reachable with every player count; life taps near it never
   open the menu; Android Settings/exit not triggered by a single tap.
-- **T14 High roll d20.** One roll per tile, winner highlighted, ties reroll.
+- ✅ **T14 High roll d20.** One roll per tile, winner highlighted, ties reroll.
   *Test:* always exactly one winner.
-- **T15 Coin and dice.** Coin flip, d4/d6/d8/d10/d12/d20 from the menu.
+- ✅ **T15 Coin and dice.** Coin flip, d4/d6/d8/d10/d12/d20 from the menu.
   *Test:* results shown in the menu, readable from all sides.
-- **T16 Player color and name.** Pick a color from a fixed palette and an optional name per tile.
+- ✅ **T16 Player color and name.** Pick a color from a fixed palette and an optional name per tile.
   *Test:* change is shown and persists.
+
+Done as one menu popup from the round button at `Seats.center` (checked at build time).
+Android Settings / exit: a tap only shows "Hold to open", a long press starts them. High roll:
+runs by itself on every new game and restart (menu button to reroll); shows only who starts
+(crown + white border, no roll values, so it is one uniform pick) until the first life change.
+Commander damage also from one's own commander (own seat in the map). Chosen color has a white
+ring in the palette. Name and color live in the player screen; they are kept across Restart and New game
+(saved to disk only with T17).
 
 ## M5 — Robustness
 
@@ -106,5 +116,5 @@ screen.
 
 ## Open points
 
-- Android nav bar (back/home/recents) still visible and takes ~100 px: consider immersive
-  sticky mode (`SYSTEM_UI_FLAG_IMMERSIVE_STICKY`, API 19) together with T13/T18.
+- ✅ Full screen: immersive sticky; the keyboard brings the nav bar back, closing a popup hides it.
+- ✅ Metro-inspired restyle: tokens in `Ui.java`, icons in `Icons.java`, see `docs/DESIGN.md`.

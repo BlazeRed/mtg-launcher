@@ -12,9 +12,14 @@ public class GameState {
     /** commander[target][source]: damage dealt to target by source's commander. */
     public final int[][] commander;
     public final boolean[] killed;
-    /** Counters with no loss rule, never below 0. Order matches EXTRA_NAMES. */
-    public static final String[] EXTRA_NAMES = {"Tax", "Energy", "Exp", "Storm"};
-    public final int[][] extra;
+    /** Experience counters: no loss rule, never below 0. */
+    public final int[] experience;
+    /** Commander tax (extra mana to cast the commander), never below 0. */
+    public final int[] tax;
+    /** City's blessing (ascend): once on, per player. */
+    public final boolean[] ascended;
+    /** Monarch and initiative: one holder at a time, -1 = nobody. Taking one moves it. */
+    public int monarch = -1, initiative = -1;
 
     public GameState(int players, int startingLife) {
         this.players = players;
@@ -22,7 +27,9 @@ public class GameState {
         poison = new int[players];
         commander = new int[players][players];
         killed = new boolean[players];
-        extra = new int[players][EXTRA_NAMES.length];
+        experience = new int[players];
+        tax = new int[players];
+        ascended = new boolean[players];
         for (int i = 0; i < players; i++) life[i] = startingLife;
     }
 
@@ -41,8 +48,26 @@ public class GameState {
         life[target] -= commander[target][source] - before;
     }
 
-    public void changeExtra(int p, int counter, int delta) {
-        extra[p][counter] = Math.max(0, extra[p][counter] + delta);
+    public void changeExperience(int p, int delta) {
+        experience[p] = Math.max(0, experience[p] + delta);
+    }
+
+    public void changeTax(int p, int delta) {
+        tax[p] = Math.max(0, tax[p] + delta);
+    }
+
+    /** p takes the monarch from whoever has it; if p already has it, nobody does. */
+    public void toggleMonarch(int p) {
+        monarch = monarch == p ? -1 : p;
+    }
+
+    /** Same as the monarch: one holder, moves on take. */
+    public void toggleInitiative(int p) {
+        initiative = initiative == p ? -1 : p;
+    }
+
+    public void toggleAscended(int p) {
+        ascended[p] = !ascended[p];
     }
 
     public void setKilled(int p, boolean k) {

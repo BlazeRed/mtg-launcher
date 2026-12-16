@@ -37,9 +37,24 @@ public class GameStateCheck {
         g.setKilled(3, false);
         check(!g.isOut(3), "unkill");
 
-        g.changeExtra(3, 0, 2);
-        g.changeExtra(3, 0, -5);
-        check(g.extra[3][0] == 0 && !g.isOut(3), "extra counter not below 0, no loss rule");
+        g.changeExperience(3, 2);
+        g.changeExperience(3, -5);
+        check(g.experience[3] == 0 && !g.isOut(3), "experience not below 0, no loss rule");
+        g.changeTax(3, 2);
+        g.changeTax(3, -4);
+        check(g.tax[3] == 0, "commander tax not below 0");
+
+        g.toggleMonarch(1);
+        g.toggleMonarch(2);
+        check(g.monarch == 2, "monarch moves to the new holder");
+        g.toggleMonarch(2);
+        check(g.monarch == -1, "monarch off when the holder toggles it");
+        g.toggleInitiative(0);
+        g.toggleInitiative(3);
+        check(g.initiative == 3, "initiative moves to the new holder");
+        g.toggleAscended(1);
+        g.toggleAscended(2);
+        check(g.ascended[1] && g.ascended[2], "ascend is per player");
 
         for (int n = 2; n <= 6; n++) checkSeats(n);
 
@@ -60,6 +75,17 @@ public class GameStateCheck {
             float[] own = Seats.seen(s, (int) s[p][Seats.ROT])[p];
             check(Math.abs(own[Seats.Y] + own[Seats.H] - 1) < 1e-4f, n + " players: seat " + p + " not at the bottom");
         }
+        float[] c = Seats.center(s);
+        int touching = 0;
+        for (int p = 0; p < n; p++) {
+            boolean inX = c[0] >= s[p][0] - 1e-4f && c[0] <= s[p][0] + s[p][2] + 1e-4f;
+            boolean inY = c[1] >= s[p][1] - 1e-4f && c[1] <= s[p][1] + s[p][3] + 1e-4f;
+            boolean strictly = c[0] > s[p][0] + 1e-4f && c[0] < s[p][0] + s[p][2] - 1e-4f
+                && c[1] > s[p][1] + 1e-4f && c[1] < s[p][1] + s[p][3] - 1e-4f;
+            check(!strictly, n + " players: menu button inside seat " + p);
+            if (inX && inY) touching++;
+        }
+        check(touching >= 2, n + " players: menu button not where tiles meet");
         check(Math.abs(area - 1) < 1e-4f, n + " players: seats do not cover the table");
     }
 

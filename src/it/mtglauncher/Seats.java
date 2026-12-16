@@ -49,6 +49,15 @@ public final class Seats {
         return l;
     }
 
+    /** Where the tiles meet: middle of the long-side rows, between them ({x, y} as table fractions). */
+    public static float[] center(float[][] seats) {
+        float left = 1, right = 0;
+        for (float[] s : seats) {
+            if (s[ROT] == 0) { left = Math.min(left, s[X]); right = Math.max(right, s[X] + s[W]); }
+        }
+        return new float[] {(left + right) / 2, 0.5f};
+    }
+
     private static float[] seat(float x, float y, float w, float h, int rotation) {
         return new float[] {x, y, w, h, rotation};
     }

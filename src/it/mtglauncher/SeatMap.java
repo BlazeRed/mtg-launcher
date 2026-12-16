@@ -6,8 +6,8 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 
 /**
- * Table map seen from one player ("me"): every seat in its player's color, each opponent's seat
- * showing the commander damage it dealt to me. Used as the mini map on a tile and as the big map
+ * Table map seen from one player ("me"): every seat in its player's color, showing the commander
+ * damage that seat's commander dealt to me (my own seat too: my commander can hit me). Used as the mini map on a tile and as the big map
  * in the player screen (stretched to its box, "−"/"+" buttons, used like the tile: tap ±1, hold ±10).
  * Allocates only in the constructor, layout() and update(): draw() is safe in onDraw.
  */
@@ -16,24 +16,31 @@ class SeatMap {
     private final GameState game;
     private final int me;
     private final int[] colors;
+    private final String[] names;
+    private final String[] fallback; // "player N" when no name is set
     private final float[][] seen;   // seats as fractions of my frame
     private final float aspect;     // map width / height in my frame
     private final boolean controls;
     private final RectF[] rects;    // seats in px, after layout()
-    private final RectF[] minus, plus; // touch areas of the "−"/"+" (controls only, not drawn)
+    private final RectF[] minus, plus; // where the faint "−"/"+" go (controls only); touch is by half seat
     private final RectF bounds = new RectF();
     private final String[] values;
     private final Paint fill = new Paint();
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint hint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint label = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint ring = new Paint();
     private float gap;
 
     /** tableW/tableH: the table's size on screen, for the map's proportions. */
-    SeatMap(GameState game, int me, int rotation, float[][] seats, int[] colors,
+    SeatMap(GameState game, int me, int rotation, float[][] seats, int[] colors, String[] names,
             float tableW, float tableH, boolean controls) {
         this.game = game;
         this.me = me;
         this.colors = colors;
+        this.names = names;
+        fallback = new String[seats.length];
+        for (int p = 0; p < seats.length; p++) fallback[p] = "player " + (p + 1);
         this.controls = controls;
         seen = Seats.seen(seats, rotation);
         aspect = rotation == 90 || rotation == 270 ? tableH / tableW : tableW / tableH;
@@ -46,10 +53,18 @@ class SeatMap {
             plus[p] = new RectF();
         }
         values = new String[seats.length];
-        text.setColor(Color.WHITE);
+        text.setColor(Ui.TEXT);
         text.setTextAlign(Paint.Align.CENTER);
-        hint.setColor(0x80FFFFFF); // same faint "−"/"+" as the tile
+        text.setTypeface(controls ? Ui.LIGHT : Ui.REGULAR);
+        hint.setColor(Ui.HINT); // same faint "−"/"+" as the tile
         hint.setTextAlign(Paint.Align.CENTER);
+        hint.setTypeface(Ui.THIN);
+        label.setColor(Ui.TEXT);
+        label.setTypeface(Ui.REGULAR);
+        label.setTextSize(Ui.dp(18));
+        ring.setColor(Ui.TEXT);
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setStrokeWidth(Ui.dp(Ui.STROKE));
         update();
     }
 
@@ -62,7 +77,7 @@ class SeatMap {
         bounds.set(left + (maxW - w) / 2, top + (maxH - h) / 2, 0, 0);
         bounds.right = bounds.left + w;
         bounds.bottom = bounds.top + h;
-        gap = Math.max(2, w * 0.01f);
+        gap = Math.max(Ui.dp(Ui.GAP) / 2f, w * 0.008f);
         float smallest = Float.MAX_VALUE;
         for (int p = 0; p < rects.length; p++) {
             float[] s = seen[p];
@@ -88,33 +103,35 @@ class SeatMap {
     }
 
     void draw(Canvas c) {
-        fill.setColor(0x80000000);
-        c.drawRect(bounds, fill);
         float baseline = -(text.ascent() + text.descent()) / 2f;
         float hintBaseline = -(hint.ascent() + hint.descent()) / 2f;
         for (int p = 0; p < rects.length; p++) {
             RectF r = rects[p];
-            fill.setColor(colors[p]);
-            fill.setAlpha(p == me ? 0x50 : 0xFF); // my own seat: faded, no number
-            c.drawRect(r, fill);
-            if (p == me) continue;
+            if (p == me) { // my own seat: outline only, so I can tell it apart
+                float i = ring.getStrokeWidth() / 2f;
+                c.drawRect(r.left + i, r.top + i, r.right - i, r.bottom - i, ring);
+            } else {
+                fill.setColor(colors[p]);
+                c.drawRect(r, fill);
+            }
             c.drawText(values[p], r.centerX(), r.centerY() + baseline, text);
             if (controls) {
                 c.drawText("−", minus[p].centerX(), minus[p].centerY() + hintBaseline, hint);
                 c.drawText("+", plus[p].centerX(), plus[p].centerY() + hintBaseline, hint);
+                String l = p == me ? "own commander" : names[p] != null ? names[p] : fallback[p];
+                c.drawText(l, r.left + Ui.dp(12), r.bottom - Ui.dp(8) - label.descent(), label);
             }
         }
     }
 
-    /** Opponent seat under the point, or -1 (my own seat and gaps count as none). */
-    int opponentAt(float x, float y) {
-        for (int p = 0; p < rects.length; p++) if (p != me && rects[p].contains(x, y)) return p;
+    /** Seat under the point (mine included), or -1 in the gaps. */
+    int seatAt(float x, float y) {
+        for (int p = 0; p < rects.length; p++) if (rects[p].contains(x, y)) return p;
         return -1;
     }
 
-    /** -1 on the "−" button, +1 on the "+" button, 0 elsewhere in the seat. */
+    /** Like the tile: left half of the seat -1, right half +1 (no need to hit the "−"/"+"). */
     int buttonAt(int seat, float x, float y) {
-        if (minus[seat].contains(x, y)) return -1;
-        return plus[seat].contains(x, y) ? 1 : 0;
+        return x < rects[seat].centerX() ? -1 : 1;
     }
 }

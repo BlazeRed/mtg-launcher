@@ -58,7 +58,12 @@ running in kiosk mode (the app is the launcher/Home).
 Installed on the tablet and set as Home. Setup screen (2-6 players, life 20/30/40) → table of
 `TileView`s (custom View, canvas rotated 0/90/180/270 toward each seat, tap right/left half in the
 player's own frame = +1/-1). Rules in plain-Java `GameState`, checked at build time.
-Task plan and progress: `docs/TASKS.md` (M1 done).
+Round menu button where the tiles meet: new game, restart, high roll, coin/dice, Android
+Settings and exit (long press). Player screen per tile: commander damage map, poison, extra
+counters, kill, name, color.
+Full screen (immersive sticky). Metro-inspired look: every color/size from `Ui.java` (tokens),
+icons from `Icons.java`; rules in `docs/DESIGN.md`.
+Task plan and progress: `docs/TASKS.md` (M0–M4 done, next M5: state saving, adb script, perf).
 
 ## Build (no Gradle)
 - Toolchain: JDK 17, `~/Android/Sdk` with build-tools 36.1.0 and platform android-36
