@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -41,14 +42,58 @@ public class MainActivity extends Activity {
     // Per seat, kept across restarts and new games (same people at the table). Shared with tiles/maps.
     private final int[] colors = new int[6];
     private final String[] names = new String[6];
+    private SharedPreferences prefs;
+    private final Runnable saver = this::save;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         Ui.init(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        System.arraycopy(Ui.PLAYER, 0, colors, 0, colors.length);
-        showSetup();
+        prefs = getPreferences(MODE_PRIVATE);
+        players = prefs.getInt("players", players);
+        startingLife = prefs.getInt("life", startingLife);
+        for (int i = 0; i < colors.length; i++) {
+            colors[i] = prefs.getInt("color" + i, Ui.PLAYER[i]);
+            names[i] = prefs.getString("name" + i, null);
+        }
+        GameState saved = null;
+        try {
+            String s = prefs.getString("game", null);
+            if (s != null) saved = GameState.load(s);
+        } catch (RuntimeException e) {
+            // ponytail: broken save (e.g. older format) -> start from setup, nothing else to recover
+        }
+        if (saved != null) showTable(saved); else showSetup();
+    }
+
+    // ---- State saving ----
+
+    /**
+     * Every change starts from a touch: save shortly after the last finger lifts, off the hot path.
+     * Name typing (keyboard) is caught by the touch that closes the popup, or by onPause.
+     */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent e) {
+        if (e.getActionMasked() == MotionEvent.ACTION_UP) {
+            View d = getWindow().getDecorView();
+            d.removeCallbacks(saver);
+            d.postDelayed(saver, 1000);
+        }
+        return super.dispatchTouchEvent(e);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        save();
+    }
+
+    private void save() {
+        SharedPreferences.Editor e = prefs.edit().putInt("players", players).putInt("life", startingLife)
+            .putString("game", game == null ? null : game.save()); // null removes the key
+        for (int i = 0; i < colors.length; i++) e.putInt("color" + i, colors[i]).putString("name" + i, names[i]);
+        e.apply();
     }
 
     @Override
@@ -75,6 +120,7 @@ public class MainActivity extends Activity {
     // ---- Setup (not a hot path: plain widgets are fine here) ----
 
     private void showSetup() {
+        game = null; // a kill while here comes back to setup, not to the old game
         LinearLayout root = linear(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_VERTICAL);
         int pad = Ui.dp(Ui.PAGE) * 2;
@@ -111,14 +157,20 @@ public class MainActivity extends Activity {
 
     /** One tile per seat (see Seats), placed by SeatLayout, plus the menu button where they meet. */
     private void showTable() {
-        game = new GameState(players, startingLife);
+        showTable(new GameState(players, startingLife));
+        highRoll(); // every new game and restart starts by picking who goes first
+    }
+
+    /** Also used to restore a saved game: no high roll here. */
+    private void showTable(GameState g) {
+        game = g;
+        players = g.players;
         seats = Seats.of(players);
         table = new SeatLayout(this, seats);
         table.setBackgroundColor(Ui.GROUND);
         for (int p = 0; p < players; p++) table.addView(new TileView(this, game, p, seats, colors, names));
         table.addView(menuButton());
         setContentView(table);
-        highRoll(); // every new game and restart starts by picking who goes first
     }
 
     /** Child i < seats.length goes in seat i (GAP/2 inset); later children (popups) fill the table. */

@@ -74,6 +74,35 @@ public class GameState {
         killed[p] = k;
     }
 
+    /** Every field as space-separated ints; load() reads them back in the same order. */
+    public String save() {
+        StringBuilder b = new StringBuilder().append(players);
+        for (int p = 0; p < players; p++) {
+            b.append(' ').append(life[p]).append(' ').append(poison[p]).append(' ').append(experience[p])
+                .append(' ').append(tax[p]).append(' ').append(killed[p] ? 1 : 0).append(' ').append(ascended[p] ? 1 : 0);
+            for (int s = 0; s < players; s++) b.append(' ').append(commander[p][s]);
+        }
+        return b.append(' ').append(monarch).append(' ').append(initiative).toString();
+    }
+
+    /** Throws on a broken string: the caller falls back to a new game. */
+    public static GameState load(String s) {
+        java.util.Scanner in = new java.util.Scanner(s);
+        GameState g = new GameState(in.nextInt(), 0);
+        for (int p = 0; p < g.players; p++) {
+            g.life[p] = in.nextInt();
+            g.poison[p] = in.nextInt();
+            g.experience[p] = in.nextInt();
+            g.tax[p] = in.nextInt();
+            g.killed[p] = in.nextInt() == 1;
+            g.ascended[p] = in.nextInt() == 1;
+            for (int q = 0; q < g.players; q++) g.commander[p][q] = in.nextInt();
+        }
+        g.monarch = in.nextInt();
+        g.initiative = in.nextInt();
+        return g;
+    }
+
     public boolean isOut(int p) {
         if (killed[p] || life[p] <= 0 || poison[p] >= POISON_LOSS) return true;
         for (int dmg : commander[p]) if (dmg >= COMMANDER_LOSS) return true;

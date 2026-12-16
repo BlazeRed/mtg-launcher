@@ -105,12 +105,13 @@ ring in the palette. Name and color live in the player screen; they are kept acr
 
 ## M5 — Robustness
 
-- **T17 State saving.** Save to `SharedPreferences` on change/`onPause`, restore on start.
+- ✅ **T17 State saving.** Save to `SharedPreferences` on change/`onPause`, restore on start.
+  (Saved 1 s after the last touch-up, plus `onPause`; seat names/colors and setup choices too.)
   *Test:* `adb shell am force-stop it.mtglauncher`, reopen → game unchanged.
-- **T18 adb setup script.** `settings put global stay_on_while_plugged_in 3`, rotation locked,
+- ✅ **T18 adb setup script.** `./tablet-setup.sh` (prints the old values). `settings put global stay_on_while_plugged_in 3`, rotation locked,
   notifications off.
   *Test:* run on the tablet, settings applied.
-- **T19 Performance check.** `adb shell dumpsys gfxinfo it.mtglauncher reset`, play for a while,
+- ✅ **T19 Performance check.** Result 2026-12-16: 30 taps, 30 frames, 0 janky. `adb shell dumpsys gfxinfo it.mtglauncher reset`, play for a while,
   dump again.
   *Test:* zero janky frames during taps.
 

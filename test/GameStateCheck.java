@@ -56,6 +56,11 @@ public class GameStateCheck {
         g.toggleAscended(2);
         check(g.ascended[1] && g.ascended[2], "ascend is per player");
 
+        String saved = g.save();
+        GameState back = GameState.load(saved);
+        check(back.save().equals(saved) && back.commander[2][1] == 20 && back.ascended[2] && back.initiative == 3,
+            "save/load round trip");
+
         for (int n = 2; n <= 6; n++) checkSeats(n);
 
         System.out.println("GameStateCheck OK");

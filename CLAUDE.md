@@ -63,14 +63,18 @@ Settings and exit (long press). Player screen per tile: commander damage map, po
 counters, kill, name, color.
 Full screen (immersive sticky). Metro-inspired look: every color/size from `Ui.java` (tokens),
 icons from `Icons.java`; rules in `docs/DESIGN.md`.
-Task plan and progress: `docs/TASKS.md` (M0–M4 done, next M5: state saving, adb script, perf).
+Game, seat names/colors and setup choices saved to `SharedPreferences` (restored after a kill).
+`./tablet-setup.sh` applies the kiosk settings via adb (screen on while plugged, rotation
+locked landscape, no heads-up notifications).
+Task plan and progress: `docs/TASKS.md` (M0–M5 done).
 
 ## Build (no Gradle)
 - Toolchain: JDK 17, `~/Android/Sdk` with build-tools 36.1.0 and platform android-36
   (used only as compile jar: **use API ≤ 23 only**).
 - `./build.sh` → `build/mtg-launcher.apk` (aapt2 link → javac -source 8 + core-lambda-stubs →
   d8 --min-api 23 → zipalign → apksigner with `debug.keystore` generated on first build).
-- `./build.sh install` → build + `adb install -r`.
+- `./build.sh install` → build + `adb install -r`. If it hangs on the tablet: `adb push` the APK
+  to `/data/local/tmp` and `adb shell pm install -r` it.
 - UI built entirely in Java code (no resources/XML layouts, no libraries, no AndroidX).
 - After the first install: press Home on the tablet and pick "MTG Launcher" → "Always".
 
