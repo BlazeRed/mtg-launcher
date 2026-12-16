@@ -55,3 +55,11 @@ as a normal app.
 
 Updates must be signed with the same `debug.keystore` that `build.sh` created on first build:
 keep a backup of it, or reinstall from scratch (saved names and colors are lost).
+
+## Wallpaper
+
+<img src="docs/wallpaper.png" alt="Wallpaper: arcanoide peeking from the right, mtg launcher, FNM · game night" width="480">
+
+A matching wallpaper (2048x1536) for the lock screen and the fallback launcher:
+`docs/wallpaper.png`, rendered from `docs/wallpaper.html`. To set it, copy it to the device and
+use Android's "Set as wallpaper" (from a gallery or photo app, or the launcher's wallpaper picker).

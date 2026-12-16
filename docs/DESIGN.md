@@ -19,6 +19,8 @@ Mockup (canvas, private to the owner): https://claude.ai/artifact/5BYtZxgLe2iAQ6
   figure. Head only = launcher icon (`docs/mascot.svg` → `res/mipmap-*`); full body on screens:
   peeking from the right edge in setup, in the player's color on the player tab (no name: the name
   goes only with the head, at the bottom left of the menu). The tile mini map sits on black like the table.
+- Wallpaper: `docs/wallpaper.html` (source, render command inside) → `docs/wallpaper.png` (2048x1536),
+  set by hand on the tablet (lock screen / fallback launcher).
 - Primary button: white fill, black text. Secondary: white outline. Selected: white fill.
 - Confirm dialog (`confirm()`), only for what cannot be undone: Metro message dialog, a full-width
   `SURFACE` band across the middle of the scrim; `TITLE` Light question, `BODY` message in `TEXT_DIM`
