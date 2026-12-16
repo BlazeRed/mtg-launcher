@@ -10,7 +10,12 @@ BT="$SDK/build-tools/36.1.0"
 JAR="$SDK/platforms/android-36/android.jar"   # compile-only; code must stick to API <= 23
 OUT=build
 
-rm -rf "$OUT" && mkdir -p "$OUT/classes"
+rm -rf "$OUT" && mkdir -p "$OUT/classes" "$OUT/test"
+
+# Rules self-check on the plain JVM: stops the build if a game rule breaks.
+javac -nowarn -source 8 -target 8 -d "$OUT/test" src/it/mtglauncher/GameState.java test/GameStateCheck.java 2>&1 \
+    | grep -v 'bootstrap classpath' || true
+java -cp "$OUT/test" GameStateCheck
 
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest AndroidManifest.xml \
     --min-sdk-version 23 --target-sdk-version 23

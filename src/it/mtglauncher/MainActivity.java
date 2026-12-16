@@ -22,13 +22,12 @@ public class MainActivity extends Activity {
         0xFF8E2C2C, 0xFF2C5A8E, 0xFF2C8E4F, 0xFF8E7A2C, 0xFF6A2C8E, 0xFF2C8E8A
     };
 
-    private final int[] life = new int[PLAYERS];
+    private final GameState game = new GameState(PLAYERS, STARTING_LIFE);
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        for (int i = 0; i < PLAYERS; i++) life[i] = STARTING_LIFE;
         setContentView(buildGrid());
     }
 
@@ -65,12 +64,12 @@ public class MainActivity extends Activity {
         t.setTextColor(Color.WHITE);
         t.setTextSize(96);
         t.setBackgroundColor(COLORS[player % COLORS.length]);
-        t.setText(String.valueOf(life[player]));
+        t.setText(String.valueOf(game.life[player]));
         t.setOnTouchListener((v, e) -> {
             if (e.getAction() != MotionEvent.ACTION_UP) return true;
             // e.getY() is in the view's own (rotated) coordinates, so "upper half" follows the player.
-            life[player] += e.getY() < v.getHeight() / 2f ? 1 : -1;
-            t.setText(String.valueOf(life[player]));
+            game.changeLife(player, e.getY() < v.getHeight() / 2f ? 1 : -1);
+            t.setText(String.valueOf(game.life[player]));
             return true;
         });
         return t;
