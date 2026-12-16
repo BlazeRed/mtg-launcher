@@ -105,6 +105,10 @@ class SeatMap {
     void draw(Canvas c) {
         float baseline = -(text.ascent() + text.descent()) / 2f;
         float hintBaseline = -(hint.ascent() + hint.descent()) / 2f;
+        if (!controls) { // on the tile: black ground like the table, so a color like the tile's stays apart
+            fill.setColor(Ui.GROUND);
+            c.drawRect(bounds, fill);
+        }
         for (int p = 0; p < rects.length; p++) {
             RectF r = rects[p];
             if (p == me) { // my own seat: outline only, so I can tell it apart

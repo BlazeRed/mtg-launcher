@@ -22,21 +22,36 @@ final class Ui {
     static final int OUT = 0xA1000000;      // over a tile whose player is out
     static final int SCRIM = 0xEB000000;    // behind popups
 
-    /** Player palette, muted pastels; white text on each is at least 3:1 (large text). */
+    /**
+     * Player palette: lively colors picked from Color Hunt's most liked palettes (some darkened a
+     * little): white text on each is at least 3:1 (large text). The first 6 are the seats' defaults.
+     * Never the mascot's hat lavender.
+     */
     static final int[] PLAYER = {
-        0xFFB0596B, // rose
-        0xFF5B7DB8, // blue
-        0xFF558F69, // sage
-        0xFFB5714A, // apricot
-        0xFF8A6FB8, // lavender
-        0xFF468E8C, // teal
-        0xFFB0628F, // mauve
-        0xFF6E7F90, // slate
-        0xFF7A8A4A, // olive
-        0xFF4A8AB0, // sky
-        0xFFC0645A, // coral
-        0xFF7A5C8E, // plum
+        0xFFD45060, // red
+        0xFF3368A0, // blue
+        0xFF4AA74E, // green
+        0xFFCA7842, // orange
+        0xFFD6336C, // pink
+        0xFF33A39A, // teal
+        0xFF5B9DBA, // sky
+        0xFF2C687B, // petrol
+        0xFFC08552, // caramel
+        0xFF8B9B4B, // olive
+        0xFF403D88, // indigo
+        0xFF800020, // burgundy
+        0xFFC654C3, // magenta
+        0xFFBD5579, // rose
+        0xFF2A835F, // emerald
+        0xFF8C5A3C, // brown
+        0xFFB58F43, // mustard
+        0xFF5E5E66, // graphite
     };
+
+    /** Mascot (and launcher icon, docs/mascot.svg): Android green robot, lavender hat, cream star. */
+    static final int MASCOT = 0xFF3DDC84;
+    static final int MASCOT_HAT = 0xFF8A6FB8;
+    static final int MASCOT_STAR = 0xFFF2E6C2;
 
     // ---- Type (Roboto, the system font) ----
     static final Typeface THIN = Typeface.create("sans-serif-thin", Typeface.NORMAL);

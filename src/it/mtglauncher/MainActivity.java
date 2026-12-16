@@ -34,7 +34,8 @@ import java.util.Random;
  */
 public class MainActivity extends Activity {
 
-    private int players = 4, startingLife = 40;
+    private static final int DEFAULT_PLAYERS = 4, DEFAULT_LIFE = 40;
+    private int players = DEFAULT_PLAYERS, startingLife = DEFAULT_LIFE;
     private FrameLayout table; // tiles (child p = player p), menu button, popups on top
     private GameState game;
     private float[][] seats;
@@ -135,7 +136,17 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(280), Ui.dp(64));
         lp.topMargin = Ui.dp(Ui.PAGE);
         root.addView(start, lp);
-        setContentView(root);
+        FrameLayout screen = new FrameLayout(this);
+        screen.addView(root, new FrameLayout.LayoutParams(-1, -1));
+        // The full mascot peeks in from the right edge, leaning toward the choices.
+        Mascot mascot = new Mascot(this, true);
+        int mh = Ui.dp(560), mw = mh * 40 / 67; // FULL_BOX aspect
+        mascot.setPivotX(mw / 2f);
+        mascot.setPivotY(mh);
+        mascot.setRotation(-14);
+        mascot.setTranslationX(mw * 0.35f);
+        screen.addView(mascot, new FrameLayout.LayoutParams(mw, mh, Gravity.BOTTOM | Gravity.RIGHT));
+        setContentView(screen);
     }
 
     private LinearLayout choices(final int[] values, final boolean isPlayers) {
@@ -314,6 +325,34 @@ public class MainActivity extends Activity {
         row.addView(holdAction("android settings", Icons.COG, new Intent(Settings.ACTION_SETTINGS)));
         row.addView(holdAction("exit to launcher", Icons.EXIT,
             new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage("com.asus.launcher")));
+        row.addView(action("reset all", Icons.BIN, v -> confirm("reset everything?",
+            "Names, colors, counters and results are deleted, and the game ends. This cannot be undone.",
+            "reset", this::resetAll)));
+
+        // Signature at the bottom left, apart from the actions: mascot head, its name, the app.
+        left.addView(new View(this), weighted(false, 1));
+        row = clear(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        left.addView(row);
+        row.addView(new Mascot(this, false), new LinearLayout.LayoutParams(Ui.dp(72), Ui.dp(72)));
+        LinearLayout sign = clear(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-2, -2);
+        gl.leftMargin = Ui.dp(16);
+        row.addView(sign, gl);
+        sign.addView(text(Mascot.NAME, Ui.BODY, Ui.REGULAR, Ui.TEXT));
+        sign.addView(text("mtg launcher", Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM));
+    }
+
+    /** Back to a fresh install: default seats, setup choices and no game; ends on the setup screen. */
+    private void resetAll() {
+        players = DEFAULT_PLAYERS;
+        startingLife = DEFAULT_LIFE;
+        for (int i = 0; i < colors.length; i++) {
+            colors[i] = Ui.PLAYER[i];
+            names[i] = null;
+        }
+        prefs.edit().clear().apply();
+        showSetup();
     }
 
     /** Caption + big value, aligned to the bottom (upside down: to the top, facing the far side). */
@@ -492,8 +531,14 @@ public class MainActivity extends Activity {
         playerPage.setVisibility(View.GONE);
         pages.addView(gamePage, new FrameLayout.LayoutParams(-1, -1));
         pages.addView(playerPage, new FrameLayout.LayoutParams(-1, -1));
-        gameTab.setOnClickListener(v -> showTab(gamePage, playerPage, gameTab, playerTab));
-        playerTab.setOnClickListener(v -> showTab(playerPage, gamePage, playerTab, gameTab));
+        gameTab.setOnClickListener(v -> {
+            showTab(gamePage, playerPage, gameTab, playerTab);
+            kill.setVisibility(View.VISIBLE); // kill belongs to the game, not to the look
+        });
+        playerTab.setOnClickListener(v -> {
+            showTab(playerPage, gamePage, playerTab, gameTab);
+            kill.setVisibility(View.GONE);
+        });
 
         // ---- game tab: map + markers column ----
         final SeatMap map = new SeatMap(game, p, tile.rotation(), seats, colors, names,
@@ -586,8 +631,17 @@ public class MainActivity extends Activity {
         }
         showAll.run();
 
-        // ---- player tab: name + color ----
-        playerPage.addView(section("name"), spaced());
+        // ---- player tab: name + presets with the mascot in the player's color beside, custom strip below ----
+        LinearLayout look = clear(LinearLayout.HORIZONTAL);
+        playerPage.addView(look);
+        final LinearLayout form = clear(LinearLayout.VERTICAL);
+        look.addView(form);
+        final Mascot mascot = new Mascot(this, true);
+        mascot.setBody(colors[p]);
+        LinearLayout.LayoutParams mal = weighted(true, 1);
+        mal.leftMargin = Ui.dp(Ui.PAGE);
+        look.addView(mascot, mal);
+        form.addView(section("name"), spaced());
         EditText name = new EditText(this);
         name.setText(names[p] == null ? "" : names[p]);
         name.setHint("player " + (p + 1));
@@ -610,34 +664,50 @@ public class MainActivity extends Activity {
                 mapView.invalidate();
             }
         });
-        playerPage.addView(name, new LinearLayout.LayoutParams(Ui.dp(400), Ui.dp(56)));
+        form.addView(name, new LinearLayout.LayoutParams(Ui.dp(400), Ui.dp(56)));
 
-        playerPage.addView(section("color"), spaced());
+        form.addView(section("color"), spaced());
         final GradientDrawable[] swatches = new GradientDrawable[Ui.PLAYER.length];
-        final int ring = Ui.dp(4), size = Ui.dp(72), perRow = 6;
+        final int ring = Ui.dp(4), size = Ui.dp(72), gap = Ui.dp(12), perRow = 6;
+        final HueStrip[] strip = new HueStrip[1]; // set below: the strip and the swatches ring each other's pick
+        class Pick {
+            void to(int color) {
+                colors[p] = color;
+                square.setBackgroundColor(color);
+                mascot.setBody(color);
+                for (int k = 0; k < Ui.PLAYER.length; k++) swatches[k].setStroke(Ui.PLAYER[k] == color ? ring : 0, Ui.TEXT);
+                strip[0].show(color);
+                for (int k = 0; k < players; k++) table.getChildAt(k).invalidate(); // mini maps too
+                mapView.invalidate();
+            }
+        }
+        final Pick pick = new Pick();
         LinearLayout swatchRow = null;
         for (int i = 0; i < Ui.PLAYER.length; i++) {
             final int color = Ui.PLAYER[i];
             if (i % perRow == 0) {
                 swatchRow = clear(LinearLayout.HORIZONTAL);
-                playerPage.addView(swatchRow, new LinearLayout.LayoutParams(-2, -2));
+                form.addView(swatchRow, new LinearLayout.LayoutParams(-2, -2));
             }
             swatches[i] = new GradientDrawable();
             swatches[i].setColor(color);
             swatches[i].setStroke(color == colors[p] ? ring : 0, Ui.TEXT); // white ring = chosen
             View swatch = new View(this);
             swatch.setBackground(swatches[i]);
-            swatch.setOnClickListener(v -> {
-                colors[p] = color;
-                square.setBackgroundColor(color);
-                for (int k = 0; k < Ui.PLAYER.length; k++) swatches[k].setStroke(Ui.PLAYER[k] == color ? ring : 0, Ui.TEXT);
-                for (int k = 0; k < players; k++) table.getChildAt(k).invalidate(); // mini maps too
-                mapView.invalidate();
-            });
+            swatch.setOnClickListener(v -> pick.to(color));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
-            lp.rightMargin = lp.bottomMargin = Ui.dp(12);
+            lp.rightMargin = lp.bottomMargin = gap;
             swatchRow.addView(swatch, lp);
         }
+
+        playerPage.addView(section("custom"), spaced());
+        strip[0] = new HueStrip(this) {
+            @Override void onPick(int color) {
+                pick.to(color);
+            }
+        };
+        strip[0].show(colors[p]);
+        playerPage.addView(strip[0], new LinearLayout.LayoutParams(-1, Ui.dp(56))); // the page's full width
     }
 
     private String displayName(int p) {
@@ -720,6 +790,41 @@ public class MainActivity extends Activity {
         overlay.addView(content, new FrameLayout.LayoutParams(w, h, Gravity.CENTER));
         table.addView(overlay);
         return overlay;
+    }
+
+    /**
+     * Metro message dialog: a full-width SURFACE band across the middle of the scrim, title and
+     * message on the left, buttons on the right (cancel outlined, the action filled). Only for
+     * actions that cannot be undone. Cancel, or a tap on the scrim, closes it.
+     */
+    private void confirm(String title, String message, String action, final Runnable onConfirm) {
+        LinearLayout band = linear(LinearLayout.VERTICAL);
+        band.setBackgroundColor(Ui.SURFACE);
+        int pad = Ui.dp(Ui.PAGE);
+        band.setPadding(pad * 2, pad, pad * 2, pad);
+        final FrameLayout overlay = popup(band, 0, table.getWidth(), -2);
+        band.addView(text(title, Ui.TITLE, Ui.LIGHT, Ui.TEXT));
+        TextView body = text(message, Ui.BODY, Ui.REGULAR, Ui.TEXT_DIM);
+        body.setLineSpacing(0, 1.3f);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-1, -2);
+        bl.topMargin = Ui.dp(Ui.MARGIN);
+        band.addView(body, bl);
+        LinearLayout buttons = clear(LinearLayout.HORIZONTAL);
+        buttons.setGravity(Gravity.RIGHT);
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+        rl.topMargin = Ui.dp(Ui.PAGE);
+        band.addView(buttons, rl);
+        TextView cancel = outlined("cancel");
+        cancel.setOnClickListener(v -> closePopup(overlay));
+        TextView ok = tileButton(action, true);
+        ok.setOnClickListener(v -> {
+            closePopup(overlay);
+            onConfirm.run();
+        });
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Ui.dp(200), Ui.dp(64));
+        cl.rightMargin = Ui.dp(16);
+        buttons.addView(cancel, cl);
+        buttons.addView(ok, new LinearLayout.LayoutParams(Ui.dp(200), Ui.dp(64)));
     }
 
     /** Removes a popup; also hides the keyboard if the name field opened it. */

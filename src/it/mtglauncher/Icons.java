@@ -48,6 +48,9 @@ final class Icons {
     static final Path TAX = add(poly(true, 6, 21, 6, 9, 4, 9, 4, 4, 7, 4, 7, 6, 10.5f, 6, 10.5f, 4, 13.5f, 4,
         13.5f, 6, 17, 6, 17, 4, 20, 4, 20, 9, 18, 9, 18, 21), lines(10, 21, 10, 16, 10, 16, 14, 16, 14, 16, 14, 21));
     static final Path SKULL = skull();
+    /** Reset all: a bin (lid, handle, can, two ribs). */
+    static final Path BIN = add(add(lines(4, 7, 20, 7, 10, 11, 10, 16, 14, 11, 14, 16), poly(false, 9, 7, 9, 4, 15, 4, 15, 7)),
+        poly(false, 6, 7, 7, 20, 17, 20, 18, 7));
 
     /** A copy of the icon at size px, its top-left corner at (left, top). Allocates: not in onDraw. */
     static Path scaled(Path icon, float left, float top, float size) {
