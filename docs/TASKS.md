@@ -115,6 +115,32 @@ ring in the palette. Name and color live in the player screen; they are kept acr
   dump again.
   *Test:* zero janky frames during taps.
 
+## M6 — Release 1.0.0
+
+- ✅ **T20 Mascot and launcher icon.** "arcanoide": Android robot head under a wizard hat
+  (`Mascot.java`, drawn in code). Head = launcher icon (`res/mipmap-*` rendered from
+  `docs/mascot.svg`, the only resource); full body peeking from the right edge of the setup screen
+  and in the player's color on the player tab; head + name + version at the bottom left of the menu.
+  *Test:* icon in the launcher; mascot on the three screens, star with five points.
+- ✅ **T21 Mini map on black.** The tile mini map sits on a black ground like the table, so a seat
+  color like the tile's stays apart. *Test:* two players with the same color, cells still distinct.
+- ✅ **T22 Reset all.** Menu action, after a Metro confirm dialog (`confirm()`: full-width band, cancel
+  outlined, action filled): clears names, colors, game and setup choices, back to setup.
+  New game and restart still keep names and colors (same people at the table).
+  *Test:* cancel and scrim tap change nothing; reset ends on setup with default seats.
+- ✅ **T23 Player colors.** Replaces T16's fixed palette: 18 livelier presets from Color Hunt's most
+  liked palettes (real red first, never the hat lavender) plus a "custom" strip of 48 flat hue
+  tiles (`HueStrip`), each darkened until white text reaches 3:1. Mascot smaller beside the presets,
+  strip at the page's full width. *Test:* every preset and strip tile ≥ 3:1; tap and drag pick.
+- ✅ **T24 Kill only on the game tab.** Hidden on the player tab. *Test:* switch tabs, it follows.
+- ✅ **T25 Other devices.** Target SDK 34 (installs on Android 15+; not 35/36: edge-to-edge and
+  predictive Back would break the kiosk), activity exported, `<queries>` for Home apps. "Exit to
+  launcher" opens any other Home app (chooser if several), not only the ASUS one.
+  *Test:* on the tablet it opens the ASUS launcher; APK installs as an update without data loss.
+- ✅ **T26 Version in the menu.** `versionName` 1.0.0 / `versionCode` 2 in the manifest, read at
+  runtime and shown under "mtg launcher". *Test:* menu shows v1.0.0.
+- ✅ `build.sh` fails when javac fails (it could write partial classes and still print OK).
+
 ## Open points
 
 - ✅ Full screen: immersive sticky; the keyboard brings the nav bar back, closing a popup hides it.
