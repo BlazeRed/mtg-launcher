@@ -33,12 +33,12 @@ card search, Planechase / Archenemy / Bounty, custom images, anything online.
 
 ## M1 — Setup and layout
 
-- **T3 Setup screen.** Players 2–6, starting life 20/30/40, Start.
+- ✅ **T3 Setup screen.** Players 2–6, starting life 20/30/40, Start.
   *Test:* chosen values reach the game screen.
-- **T4 Rotatable tile view.** Custom `View` that rotates its canvas by 0/90/180/270°, swapping
+- ✅ **T4 Rotatable tile view.** Custom `View` that rotates its canvas by 0/90/180/270°, swapping
   width/height for 90/270, and maps touches into the rotated frame.
   *Test:* a 90° tile is readable; "upper half = +1" follows the player's point of view.
-- **T5 Layouts for 2–6 players.** Seats around the table; 180° for the opposite side,
+- ✅ **T5 Layouts for 2–6 players.** Seats around the table; 180° for the opposite side,
   90°/270° for the short sides with 5–6 players.
   *Test:* for each count, every tile faces its side.
 
@@ -98,4 +98,5 @@ card search, Planechase / Archenemy / Bounty, custom images, anything online.
 
 ## Open points
 
-- (none)
+- Android nav bar (back/home/recents) still visible and takes ~100 px: consider immersive
+  sticky mode (`SYSTEM_UI_FLAG_IMMERSIVE_STICKY`, API 19) together with T13/T18.

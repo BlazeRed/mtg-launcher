@@ -54,9 +54,10 @@ running in kiosk mode (the app is the launcher/Home).
 - Fully offline, no permissions.
 
 ## Current state
-Working, compiled skeleton: 4 fixed players at 40, 2x2 grid, top row rotated 180°,
-tap top half +1 / bottom half -1, Back ignored, HOME intent-filter present.
-Not yet installed on the tablet.
+Installed on the tablet and set as Home. Setup screen (2-6 players, life 20/30/40) → table of
+`TileView`s (custom View, canvas rotated 0/90/180/270 toward each seat, tap upper/lower half in the
+player's own frame = +1/-1). Rules in plain-Java `GameState`, checked at build time.
+Task plan and progress: `docs/TASKS.md` (M1 done).
 
 ## Build (no Gradle)
 - Toolchain: JDK 17, `~/Android/Sdk` with build-tools 36.1.0 and platform android-36
