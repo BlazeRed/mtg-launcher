@@ -44,12 +44,14 @@ card search, Planechase / Archenemy / Bounty, custom images, anything online.
 
 ## M2 — Life
 
-- **T6 Long press ±10.** Repeat while the finger stays down.
+- **T6 Long press ±10.** Repeat while the finger stays down. Tap zones: right half +1, left half -1
+  (player's frame), with faint "−"/"+" hints on the sides.
   *Test:* on device.
 - **T7 Temporary delta.** Shows e.g. "-7"; taps add up; resets after ~2 s without taps
   (`postDelayed`, no fade).
   *Test:* fast taps sum, pause clears.
-- **T8 Numeric keypad.** Tap on the life total opens a keypad to set life directly.
+- **T8 Numeric keypad.** Tap on the middle band of the tile (20% of its width, around the life
+  total) opens a keypad, rotated toward the player, to set life directly.
   *Test:* entered value replaces life; cancel keeps the old value.
 
 ## M3 — Counters

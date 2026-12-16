@@ -41,7 +41,8 @@ running in kiosk mode (the app is the launcher/Home).
   each player: 180° for the opposite side, 90° for the short sides with 5-6 players).
 - Selectable starting life: **20 / 30 / 40**.
 - Features:
-  - +1 / -1 on tap (top/bottom half of the tile), long press ±10 (todo).
+  - +1 / -1 on tap (right/left half of the tile, in the player's frame, with faint "−"/"+" hints),
+    long press ±10.
   - **Commander damage** from each opponent (loss at 21; the damage also reduces life).
   - **Poison** (loss at 10).
   - **d20 / coin / random first player**.
@@ -55,7 +56,7 @@ running in kiosk mode (the app is the launcher/Home).
 
 ## Current state
 Installed on the tablet and set as Home. Setup screen (2-6 players, life 20/30/40) → table of
-`TileView`s (custom View, canvas rotated 0/90/180/270 toward each seat, tap upper/lower half in the
+`TileView`s (custom View, canvas rotated 0/90/180/270 toward each seat, tap right/left half in the
 player's own frame = +1/-1). Rules in plain-Java `GameState`, checked at build time.
 Task plan and progress: `docs/TASKS.md` (M1 done).
 

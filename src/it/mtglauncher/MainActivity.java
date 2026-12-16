@@ -3,9 +3,11 @@ package it.mtglauncher;
 import android.app.Activity;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -19,6 +21,7 @@ public class MainActivity extends Activity {
     private static final int GAP = 3; // px between tiles
 
     private int players = 4, startingLife = 40;
+    private FrameLayout table; // game layout + keypad overlay on top
 
     @Override
     protected void onCreate(Bundle state) {
@@ -116,7 +119,77 @@ public class MainActivity extends Activity {
         lp.weight = 2; // center holds two tiles across, so side tiles get the same width
         root.addView(center, lp);
         if (right >= 0) root.addView(tile(game, right, 270), weighted(true));
-        setContentView(root);
+        table = new FrameLayout(this);
+        table.addView(root);
+        setContentView(table);
+    }
+
+    /**
+     * Keypad to set life directly, rotated toward the tile's player. Not a hot path: plain widgets.
+     * OK applies the difference through the tile (so the temporary delta shows it); empty OK,
+     * Cancel or a tap outside keep the old value.
+     */
+    void showKeypad(final TileView tile) {
+        final FrameLayout overlay = new FrameLayout(this);
+        overlay.setBackgroundColor(0xCC000000);
+        overlay.setOnClickListener(v -> table.removeView(overlay));
+
+        int size = (int) (Math.min(table.getWidth(), table.getHeight()) * 0.85f);
+        final float textPx = size / 6f * 0.45f;
+        LinearLayout pad = linear(LinearLayout.VERTICAL);
+        pad.setClickable(true); // taps on the pad must not reach the overlay
+        pad.setRotation(tile.rotation());
+
+        final StringBuilder digits = new StringBuilder();
+        final TextView display = keypadKey(String.valueOf(tile.life()), textPx);
+        display.setTextColor(Color.GRAY); // grey = current value, white = typed value
+        pad.addView(display, weighted(false));
+
+        String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "<"};
+        for (int r = 0; r < 4; r++) {
+            LinearLayout row = linear(LinearLayout.HORIZONTAL);
+            for (int k = r * 3; k < r * 3 + 3; k++) {
+                final String key = keys[k];
+                TextView b = keypadKey(key, textPx);
+                b.setBackgroundColor(IDLE);
+                b.setOnClickListener(v -> {
+                    if (key.equals("C")) digits.setLength(0);
+                    else if (key.equals("<")) { if (digits.length() > 0) digits.setLength(digits.length() - 1); }
+                    else if (digits.length() < 3) digits.append(key);
+                    boolean empty = digits.length() == 0;
+                    display.setText(empty ? String.valueOf(tile.life()) : digits);
+                    display.setTextColor(empty ? Color.GRAY : Color.WHITE);
+                });
+                row.addView(b, weighted(true));
+            }
+            pad.addView(row, weighted(false));
+        }
+
+        LinearLayout actions = linear(LinearLayout.HORIZONTAL);
+        TextView cancel = keypadKey("Cancel", textPx);
+        cancel.setBackgroundColor(0xFF8E2C2C);
+        cancel.setOnClickListener(v -> table.removeView(overlay));
+        TextView ok = keypadKey("OK", textPx);
+        ok.setBackgroundColor(0xFF2C8E4F);
+        ok.setOnClickListener(v -> {
+            if (digits.length() > 0) tile.applyLife(Integer.parseInt(digits.toString()) - tile.life());
+            table.removeView(overlay);
+        });
+        actions.addView(cancel, weighted(true));
+        actions.addView(ok, weighted(true));
+        pad.addView(actions, weighted(false));
+
+        overlay.addView(pad, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+        table.addView(overlay);
+    }
+
+    private TextView keypadKey(String s, float textPx) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx);
+        t.setGravity(Gravity.CENTER);
+        return t;
     }
 
     private View tile(GameState game, int player, int rotation) {
