@@ -1,10 +1,13 @@
 package it.mtglauncher;
 
 import android.app.Activity;
+import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
@@ -21,7 +24,12 @@ public class MainActivity extends Activity {
     private static final int GAP = 3; // px between tiles
 
     private int players = 4, startingLife = 40;
-    private FrameLayout table; // game layout + keypad overlay on top
+    private FrameLayout table; // tiles (child p = player p) + popups (keypad, player screen) on top
+    private GameState game;
+    private float[][] seats;
+
+    /** One counter in the counters panel: applies d (0 = read only) and returns the new value. */
+    private interface Counter { int change(int d); }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -89,39 +97,50 @@ public class MainActivity extends Activity {
 
     // ---- Table ----
 
-    /**
-     * Seats on a landscape tablet lying flat: rows on the long sides (top row 180°),
-     * with 5-6 players one tile per short side (left 90°, right 270°).
-     * Player index follows turn order (clockwise seen from above): bottom row right->left,
-     * left side, top row left->right, right side.
-     */
+    /** One tile per seat (see Seats), placed by SeatLayout. */
     private void showTable() {
-        GameState game = new GameState(players, startingLife);
-        int sides = Math.max(0, players - 4);
-        int top = players >= 4 ? 2 : 1;
-        int bottom = players - sides - top;
-
-        LinearLayout topRow = linear(LinearLayout.HORIZONTAL);
-        LinearLayout bottomRow = linear(LinearLayout.HORIZONTAL);
-        for (int k = 0; k < bottom; k++) bottomRow.addView(tile(game, bottom - 1 - k, 0), weighted(true));
-        int next = bottom;
-        int left = sides >= 1 ? next++ : -1;
-        for (int k = 0; k < top; k++) topRow.addView(tile(game, next++, 180), weighted(true));
-        int right = sides == 2 ? next : -1;
-
-        LinearLayout center = linear(LinearLayout.VERTICAL);
-        center.addView(topRow, weighted(false));
-        center.addView(bottomRow, weighted(false));
-
-        LinearLayout root = linear(LinearLayout.HORIZONTAL);
-        if (left >= 0) root.addView(tile(game, left, 90), weighted(true));
-        LinearLayout.LayoutParams lp = weighted(true);
-        lp.weight = 2; // center holds two tiles across, so side tiles get the same width
-        root.addView(center, lp);
-        if (right >= 0) root.addView(tile(game, right, 270), weighted(true));
-        table = new FrameLayout(this);
-        table.addView(root);
+        game = new GameState(players, startingLife);
+        seats = Seats.of(players);
+        int[] colors = new int[players];
+        for (int p = 0; p < players; p++) colors[p] = COLORS[p % COLORS.length];
+        table = new SeatLayout(this, seats);
+        table.setBackgroundColor(Color.BLACK);
+        for (int p = 0; p < players; p++) table.addView(new TileView(this, game, p, seats, colors));
         setContentView(table);
+    }
+
+    /** Child i < seats.length goes in seat i (GAP px inset); later children (popups) fill the table. */
+    private static class SeatLayout extends FrameLayout {
+        private final float[][] seats;
+
+        SeatLayout(Context ctx, float[][] seats) {
+            super(ctx);
+            this.seats = seats;
+        }
+
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            super.onMeasure(widthSpec, heightSpec);
+            int w = getMeasuredWidth(), h = getMeasuredHeight();
+            for (int i = 0; i < seats.length && i < getChildCount(); i++) {
+                float[] s = seats[i];
+                getChildAt(i).measure(
+                    MeasureSpec.makeMeasureSpec(Math.round(s[Seats.W] * w) - 2 * GAP, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(Math.round(s[Seats.H] * h) - 2 * GAP, MeasureSpec.EXACTLY));
+            }
+        }
+
+        @Override
+        protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            super.onLayout(changed, l, t, r, b); // popups
+            int w = r - l, h = b - t;
+            for (int i = 0; i < seats.length && i < getChildCount(); i++) {
+                float[] s = seats[i];
+                int x = Math.round(s[Seats.X] * w) + GAP, y = Math.round(s[Seats.Y] * h) + GAP;
+                View v = getChildAt(i);
+                v.layout(x, y, x + v.getMeasuredWidth(), y + v.getMeasuredHeight());
+            }
+        }
     }
 
     /**
@@ -130,15 +149,10 @@ public class MainActivity extends Activity {
      * Cancel or a tap outside keep the old value.
      */
     void showKeypad(final TileView tile) {
-        final FrameLayout overlay = new FrameLayout(this);
-        overlay.setBackgroundColor(0xCC000000);
-        overlay.setOnClickListener(v -> table.removeView(overlay));
-
-        int size = (int) (Math.min(table.getWidth(), table.getHeight()) * 0.85f);
-        final float textPx = size / 6f * 0.45f;
         LinearLayout pad = linear(LinearLayout.VERTICAL);
-        pad.setClickable(true); // taps on the pad must not reach the overlay
-        pad.setRotation(tile.rotation());
+        int size = (int) (Math.min(table.getWidth(), table.getHeight()) * 0.85f);
+        final FrameLayout overlay = popup(pad, tile.rotation(), size, size);
+        final float textPx = size / 6f * 0.45f;
 
         final StringBuilder digits = new StringBuilder();
         final TextView display = keypadKey(String.valueOf(tile.life()), textPx);
@@ -178,9 +192,115 @@ public class MainActivity extends Activity {
         actions.addView(cancel, weighted(true));
         actions.addView(ok, weighted(true));
         pad.addView(actions, weighted(false));
+    }
 
-        overlay.addView(pad, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+    /**
+     * Player screen, rotated toward the tile's player. Top (priority): table map with the
+     * commander damage taken from each opponent, left half of a seat -1, right half +1.
+     * Below: poison, extra counters, Kill/Revive, Close. Changes apply at once; a tap outside
+     * also closes it. ponytail: future per-player settings go here.
+     */
+    void showPlayer(final TileView tile) {
+        final int p = tile.player();
+        boolean sideways = tile.rotation() == 90 || tile.rotation() == 270;
+        int w = (int) ((sideways ? table.getHeight() : table.getWidth()) * 0.92f);
+        int h = (int) ((sideways ? table.getWidth() : table.getHeight()) * 0.92f);
+        LinearLayout panel = linear(LinearLayout.VERTICAL);
+        final FrameLayout overlay = popup(panel, tile.rotation(), w, h);
+        float textPx = h / 9f * 0.4f;
+
+        int[] colors = new int[players];
+        for (int i = 0; i < players; i++) colors[i] = COLORS[i % COLORS.length];
+        final SeatMap map = new SeatMap(game, p, tile.rotation(), seats, colors,
+            table.getWidth(), table.getHeight(), true);
+        View mapView = new View(this) {
+            @Override protected void onSizeChanged(int vw, int vh, int ow, int oh) {
+                map.layout(0, 0, vw, vh);
+            }
+            @Override protected void onDraw(Canvas c) {
+                map.draw(c);
+            }
+            @Override public boolean onTouchEvent(MotionEvent e) {
+                if (e.getActionMasked() != MotionEvent.ACTION_UP) return true;
+                int src = map.opponentAt(e.getX(), e.getY());
+                if (src < 0) return true;
+                int before = game.life[p];
+                game.changeCommander(p, src, map.stepAt(src, e.getX()));
+                tile.lifeChanged(game.life[p] - before);
+                tile.refresh(); // mini map, even when life did not change (damage already 0)
+                map.update();
+                invalidate();
+                return true;
+            }
+        };
+        LinearLayout.LayoutParams lp = weighted(false);
+        lp.weight = 5;
+        panel.addView(mapView, lp);
+
+        String[] names = new String[1 + GameState.EXTRA_NAMES.length];
+        names[0] = "Poison";
+        System.arraycopy(GameState.EXTRA_NAMES, 0, names, 1, GameState.EXTRA_NAMES.length);
+        LinearLayout row = null;
+        for (int i = 0; i < names.length; i++) {
+            if (i % 2 == 0) {
+                row = linear(LinearLayout.HORIZONTAL);
+                panel.addView(row, weighted(false));
+            }
+            final int k = i - 1; // -1 = poison, else extra counter index
+            row.addView(counterRow(names[i], IDLE, textPx, d -> {
+                if (k < 0) game.changePoison(p, d); else game.changeExtra(p, k, d);
+                tile.refresh();
+                return k < 0 ? game.poison[p] : game.extra[p][k];
+            }), weighted(true));
+        }
+        final TextView kill = keypadKey(game.killed[p] ? "Revive" : "Kill", textPx);
+        kill.setBackgroundColor(0xFF8E2C2C);
+        kill.setOnClickListener(v -> {
+            game.setKilled(p, !game.killed[p]);
+            kill.setText(game.killed[p] ? "Revive" : "Kill");
+            tile.refresh();
+        });
+        row.addView(kill, weighted(true)); // 5 counters: Kill fills the last cell
+
+        TextView close = keypadKey("Close", textPx);
+        close.setBackgroundColor(0xFF2C8E4F);
+        close.setOnClickListener(v -> table.removeView(overlay));
+        panel.addView(close, weighted(false));
+    }
+
+    /** Row: label | − | value | + */
+    private LinearLayout counterRow(String label, int labelColor, float textPx, final Counter counter) {
+        LinearLayout row = linear(LinearLayout.HORIZONTAL);
+        TextView name = keypadKey(label, textPx);
+        name.setBackgroundColor(labelColor);
+        final TextView value = keypadKey(String.valueOf(counter.change(0)), textPx);
+        TextView minus = keypadKey("\u2212", textPx), plus = keypadKey("+", textPx);
+        minus.setBackgroundColor(IDLE);
+        plus.setBackgroundColor(IDLE);
+        minus.setOnClickListener(v -> value.setText(String.valueOf(counter.change(-1))));
+        plus.setOnClickListener(v -> value.setText(String.valueOf(counter.change(1))));
+        LinearLayout.LayoutParams lp = weighted(true);
+        lp.weight = 2;
+        row.addView(name, lp);
+        row.addView(minus, weighted(true));
+        row.addView(value, weighted(true));
+        row.addView(plus, weighted(true));
+        return row;
+    }
+
+    /**
+     * Dark full-screen overlay with content centered and rotated; a tap outside closes it.
+     * w/h are in the rotated frame: for 90/270 they may exceed the table's unrotated size.
+     */
+    private FrameLayout popup(View content, int rotation, int w, int h) {
+        final FrameLayout overlay = new FrameLayout(this);
+        overlay.setBackgroundColor(0xCC000000);
+        overlay.setOnClickListener(v -> table.removeView(overlay));
+        content.setClickable(true); // taps on the content must not reach the overlay
+        content.setRotation(rotation);
+        overlay.addView(content, new FrameLayout.LayoutParams(w, h, Gravity.CENTER));
         table.addView(overlay);
+        return overlay;
     }
 
     private TextView keypadKey(String s, float textPx) {
@@ -190,10 +310,6 @@ public class MainActivity extends Activity {
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx);
         t.setGravity(Gravity.CENTER);
         return t;
-    }
-
-    private View tile(GameState game, int player, int rotation) {
-        return new TileView(this, game, player, rotation, COLORS[player % COLORS.length]);
     }
 
     private LinearLayout.LayoutParams weighted(boolean horizontal) {

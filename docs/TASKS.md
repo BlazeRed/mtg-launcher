@@ -58,15 +58,21 @@ card search, Planechase / Archenemy / Bounty, custom images, anything online.
 
 - **T9 Poison.** Poison counter on each tile; at 10 the player is out (tile dimmed).
   *Test:* rule in T2 + visual check.
-- **T10 Commander damage (swipe).** Horizontal swipe on a tile (in the tile's own rotated frame)
-  opens a panel with one counter per opponent; +/- per cell; damage also reduces life;
-  loss at 21 from one source. Swipe back or tap outside to close.
-  *Test:* rules in T2 + swipe works at every rotation and is not confused with a tap.
+- **T10 Commander damage (table map).** Each tile shows a mini map of the table under the life
+  total (as seen by that player): every opponent's seat in their color with the damage they dealt.
+  Tap on the mini map opens the player screen: a big map on top (priority), left half of a seat
+  -1, right half +1; damage also reduces life; loss at 21 from one source.
+  *Test:* rules in T2 + map correct at every rotation and player count.
 - **T11 Kill / unkill.** Manual concede/eliminate and undo.
   *Test:* tile dimmed/restored, state kept.
-- **T12 Extra counters.** Commander tax, energy, experience, storm; each can be shown/hidden
-  per player.
+- **T12 Extra counters.** Commander tax, energy, experience, storm. A counter shows on the
+  tile only when it is above 0 (no per-player show/hide setting).
   *Test:* values change and persist; hidden counters take no space.
+
+Done as one player screen per tile (tap on the mini map opens it): commander damage map on top,
+then poison, extra counters, Kill/Revive, Close. Seat geometry comes from `Seats` (one source for
+the table layout and the maps, checked at build time). Future per-player settings go in this
+screen.
 
 ## M4 — Tools and kiosk
 

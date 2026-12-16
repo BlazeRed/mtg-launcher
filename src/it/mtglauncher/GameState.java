@@ -12,6 +12,9 @@ public class GameState {
     /** commander[target][source]: damage dealt to target by source's commander. */
     public final int[][] commander;
     public final boolean[] killed;
+    /** Counters with no loss rule, never below 0. Order matches EXTRA_NAMES. */
+    public static final String[] EXTRA_NAMES = {"Tax", "Energy", "Exp", "Storm"};
+    public final int[][] extra;
 
     public GameState(int players, int startingLife) {
         this.players = players;
@@ -19,6 +22,7 @@ public class GameState {
         poison = new int[players];
         commander = new int[players][players];
         killed = new boolean[players];
+        extra = new int[players][EXTRA_NAMES.length];
         for (int i = 0; i < players; i++) life[i] = startingLife;
     }
 
@@ -35,6 +39,10 @@ public class GameState {
         int before = commander[target][source];
         commander[target][source] = Math.max(0, before + delta);
         life[target] -= commander[target][source] - before;
+    }
+
+    public void changeExtra(int p, int counter, int delta) {
+        extra[p][counter] = Math.max(0, extra[p][counter] + delta);
     }
 
     public void setKilled(int p, boolean k) {

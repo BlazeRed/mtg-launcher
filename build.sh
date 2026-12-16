@@ -13,7 +13,7 @@ OUT=build
 rm -rf "$OUT" && mkdir -p "$OUT/classes" "$OUT/test"
 
 # Rules self-check on the plain JVM: stops the build if a game rule breaks.
-javac -nowarn -source 8 -target 8 -d "$OUT/test" src/it/mtglauncher/GameState.java test/GameStateCheck.java 2>&1 \
+javac -nowarn -source 8 -target 8 -d "$OUT/test" src/it/mtglauncher/GameState.java src/it/mtglauncher/Seats.java test/GameStateCheck.java 2>&1 \
     | grep -v 'bootstrap classpath' || true
 java -cp "$OUT/test" GameStateCheck
 

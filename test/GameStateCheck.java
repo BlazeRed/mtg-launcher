@@ -1,4 +1,5 @@
 import it.mtglauncher.GameState;
+import it.mtglauncher.Seats;
 
 /** Plain-JVM self-check for the game rules, run by build.sh. Fails the build on the first broken rule. */
 public class GameStateCheck {
@@ -36,7 +37,30 @@ public class GameStateCheck {
         g.setKilled(3, false);
         check(!g.isOut(3), "unkill");
 
+        g.changeExtra(3, 0, 2);
+        g.changeExtra(3, 0, -5);
+        check(g.extra[3][0] == 0 && !g.isOut(3), "extra counter not below 0, no loss rule");
+
+        for (int n = 2; n <= 6; n++) checkSeats(n);
+
         System.out.println("GameStateCheck OK");
+    }
+
+    /** Seats cover the table without overlaps, and each player sees their own seat at the bottom. */
+    private static void checkSeats(int n) {
+        float[][] s = Seats.of(n);
+        float area = 0;
+        for (int p = 0; p < n; p++) {
+            area += s[p][Seats.W] * s[p][Seats.H];
+            for (int q = p + 1; q < n; q++) {
+                float ox = Math.min(s[p][0] + s[p][2], s[q][0] + s[q][2]) - Math.max(s[p][0], s[q][0]);
+                float oy = Math.min(s[p][1] + s[p][3], s[q][1] + s[q][3]) - Math.max(s[p][1], s[q][1]);
+                check(ox <= 1e-4f || oy <= 1e-4f, n + " players: seats " + p + " and " + q + " overlap");
+            }
+            float[] own = Seats.seen(s, (int) s[p][Seats.ROT])[p];
+            check(Math.abs(own[Seats.Y] + own[Seats.H] - 1) < 1e-4f, n + " players: seat " + p + " not at the bottom");
+        }
+        check(Math.abs(area - 1) < 1e-4f, n + " players: seats do not cover the table");
     }
 
     private static void check(boolean ok, String rule) {
