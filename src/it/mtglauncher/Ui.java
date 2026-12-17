@@ -1,11 +1,13 @@
 package it.mtglauncher;
 
-import android.content.Context;
+import android.app.Activity;
 import android.graphics.Typeface;
+import android.util.DisplayMetrics;
 
 /**
  * Design tokens (Metro-inspired: type first, flat, no shadows/gradients, radius 0, white line
- * icons). Sizes are dp (the tablet is 2x: 1 dp = 2 px). Mockup: docs/DESIGN.md.
+ * icons). Sizes are dp (the tablet is 2x: 1 dp = 2 px), scaled down on smaller screens (see
+ * init). Mockup: docs/DESIGN.md.
  */
 final class Ui {
 
@@ -79,8 +81,18 @@ final class Ui {
 
     private static float density = 2;
 
-    static void init(Context ctx) {
-        density = ctx.getResources().getDisplayMetrics().density;
+    /**
+     * Tokens are sized for the tablet's 1024x768 dp screen: on a smaller one (a phone) every dp
+     * shrinks by the same factor so the popups still fit. Never grows; floor 0.5 keeps touch
+     * targets usable. Real size (bars included), so the tablet stays at exactly 1.
+     */
+    static void init(Activity a) {
+        DisplayMetrics m = new DisplayMetrics();
+        a.getWindowManager().getDefaultDisplay().getRealMetrics(m);
+        float longDp = Math.max(m.widthPixels, m.heightPixels) / m.density;
+        float shortDp = Math.min(m.widthPixels, m.heightPixels) / m.density;
+        float scale = Math.max(0.5f, Math.min(1, Math.min(longDp / 1024, shortDp / 768)));
+        density = m.density * scale;
     }
 
     static int dp(float v) {

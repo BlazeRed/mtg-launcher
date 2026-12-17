@@ -278,10 +278,10 @@ public class MainActivity extends Activity {
         View divider = new View(this);
         divider.setBackgroundColor(Ui.DIVIDER);
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(Ui.dp(Ui.STROKE), -1);
-        dl.leftMargin = dl.rightMargin = Ui.dp(40);
+        dl.leftMargin = dl.rightMargin = Ui.dp(32);
         body.addView(divider, dl);
         LinearLayout right = clear(LinearLayout.VERTICAL);
-        body.addView(right, weighted(true, 2));
+        body.addView(right, weighted(true, 1)); // one number at a time: the buttons get the room
 
         final TextView[] upside = resultBlock(right, true), normal = resultBlock(right, false);
 
@@ -297,7 +297,7 @@ public class MainActivity extends Activity {
 
         left.addView(section("dice"), spaced());
         final LinearLayout dice = clear(LinearLayout.HORIZONTAL);
-        left.addView(dice, new LinearLayout.LayoutParams(-1, Ui.dp(84)));
+        left.addView(dice, new LinearLayout.LayoutParams(-1, Ui.dp(100)));
         final int[] sides = {2, 4, 6, 8, 10, 12, 20}; // 2 = coin
         Path[] icons = {Icons.COIN, Icons.D4, Icons.D6, Icons.D8, Icons.D10, Icons.D12, Icons.D20};
         for (int i = 0; i < sides.length; i++) {
@@ -306,8 +306,9 @@ public class MainActivity extends Activity {
             TextView die = tileButton(label, false);
             die.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(Ui.CAPTION));
             die.setTypeface(Ui.MEDIUM);
-            die.setCompoundDrawables(null, Icons.drawable(icons[i], Ui.dp(36), false), null, null);
-            die.setCompoundDrawablePadding(Ui.dp(4));
+            die.setCompoundDrawables(null, Icons.drawable(icons[i], Ui.dp(40), false), null, null);
+            die.setCompoundDrawablePadding(Ui.dp(6));
+            die.setPadding(0, Ui.dp(14), 0, Ui.dp(12)); // air between the die and the button's edge
             die.setOnClickListener(v -> {
                 for (int k = 0; k < dice.getChildCount(); k++) select((TextView) dice.getChildAt(k), dice.getChildAt(k) == v);
                 int roll = 1 + random.nextInt(n);
@@ -383,14 +384,14 @@ public class MainActivity extends Activity {
     private void showResult(TextView[] block, String caption, String value) {
         block[0].setText(caption);
         block[1].setText(value);
-        block[1].setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(value.length() > 3 ? 96 : 160));
+        block[1].setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(value.length() > 3 ? 64 : 160)); // "tails" fits the narrow column
     }
 
     /** Icon in a ring with its label under it. */
     private TextView action(String label, Path icon, View.OnClickListener click) {
-        TextView t = text(label, 20, Ui.REGULAR, Ui.TEXT);
+        TextView t = text(label, Ui.BODY, Ui.REGULAR, Ui.TEXT);
         t.setGravity(Gravity.CENTER);
-        t.setCompoundDrawables(null, Icons.drawable(icon, Ui.dp(64), true), null, null);
+        t.setCompoundDrawables(null, Icons.drawable(icon, Ui.dp(80), true), null, null);
         t.setCompoundDrawablePadding(Ui.dp(8));
         t.setPadding(0, 0, Ui.dp(40), 0);
         if (click != null) t.setOnClickListener(click);
@@ -569,8 +570,7 @@ public class MainActivity extends Activity {
         });
 
         // ---- game tab: map + markers column ----
-        final SeatMap map = new SeatMap(game, p, tile.rotation(), seats, colors, names,
-            table.getWidth(), table.getHeight(), true);
+        final SeatMap map = new SeatMap(game, p, tile.rotation(), seats, colors, names, true);
         final View mapView = new View(this) {
             @Override protected void onSizeChanged(int vw, int vh, int ow, int oh) {
                 map.layout(0, 0, vw, vh);
