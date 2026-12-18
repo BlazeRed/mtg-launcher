@@ -12,7 +12,7 @@ proportions, such as phones or 16:9 tablets, some layouts may look off.
 
 <img src="assets/images/gamadoshi.svg" alt="Gamadōshi, the app's mascot" width="192">
 
-Meet **gamadōshi**.
+Meet **gamadōshi**. Special thanks to [@MedaiP90](https://github.com/MedaiP90), who created the mascot.
 
 ## Screenshots
 
