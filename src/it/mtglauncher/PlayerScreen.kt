@@ -28,7 +28,6 @@ import java.util.Locale
  * Kill/revive and close stay in the header. ponytail: one markers column; a second fits later.
  */
 internal fun MainActivity.showPlayer(tile: TileView) {
-    val game = game!!
     val p = tile.player()
     val sideways = tile.rotation() == 90 || tile.rotation() == 270
     val w = if (sideways) table.height else table.width
@@ -37,7 +36,59 @@ internal fun MainActivity.showPlayer(tile: TileView) {
     val panel = page()
     val overlay = popup(panel, tile.rotation(), w, h)
 
-    // Header: name line (color square + name), pivot headers under it; kill on the right.
+    val top = playerHeader(tile)
+    panel.addView(header(top.view, overlay))
+
+    val pages = FrameLayout(this)
+    val pgl = weighted(false, 1f)
+    pgl.topMargin = Ui.dp(Ui.MARGIN)
+    panel.addView(pages, pgl)
+
+    // ---- game tab: map + markers column ----
+    val gamePage = clear(if (portrait) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL)
+    val map = damageMap(tile)
+    gamePage.addView(map, weighted(!portrait, 1f))
+    val mkl = if (portrait) LinearLayout.LayoutParams(-1, Ui.dp(104f))
+        else LinearLayout.LayoutParams(Ui.dp(170f), -1)
+    if (portrait) mkl.topMargin = Ui.dp(Ui.MARGIN) else mkl.leftMargin = Ui.dp(Ui.MARGIN)
+    gamePage.addView(markerColumn(tile, portrait), mkl)
+
+    val playerPage = lookPage(
+        p,
+        onName = {
+            top.name.text = displayName(p)
+            for (q in 0 until store.players) (table.getChildAt(q) as TileView).refresh() // mini maps too
+            map.invalidate()
+        },
+        onColor = { color ->
+            top.square.setBackgroundColor(color)
+            for (k in 0 until store.players) table.getChildAt(k).invalidate() // mini maps too
+            map.invalidate()
+        })
+
+    playerPage.visibility = View.GONE
+    pages.addView(gamePage, FrameLayout.LayoutParams(-1, -1))
+    pages.addView(playerPage, FrameLayout.LayoutParams(-1, -1))
+    top.gameTab.setOnClickListener {
+        showTab(gamePage, playerPage, top.gameTab, top.playerTab)
+        top.kill.visibility = View.VISIBLE // kill belongs to the game, not to the look
+    }
+    top.playerTab.setOnClickListener {
+        showTab(playerPage, gamePage, top.playerTab, top.gameTab)
+        top.kill.visibility = View.GONE
+    }
+}
+
+/** The header row and the parts of it that change while the screen is open. */
+private class PlayerHeader(
+    val view: View, val square: View, val name: TextView,
+    val gameTab: TextView, val playerTab: TextView, val kill: TextView,
+)
+
+/** Name line (color square + name), pivot headers under it; kill on the right. */
+private fun MainActivity.playerHeader(tile: TileView): PlayerHeader {
+    val game = game!!
+    val p = tile.player()
     val top = clear(LinearLayout.HORIZONTAL)
     top.gravity = Gravity.CENTER_VERTICAL
     val titles = clear(LinearLayout.VERTICAL)
@@ -72,29 +123,15 @@ internal fun MainActivity.showPlayer(tile: TileView) {
     val kl = LinearLayout.LayoutParams(-2, Ui.dp(60f))
     kl.rightMargin = Ui.dp(Ui.MARGIN)
     top.addView(kill, kl)
-    panel.addView(header(top, overlay))
+    return PlayerHeader(top, square, nameText, gameTab, playerTab, kill)
+}
 
-    val pages = FrameLayout(this)
-    val pgl = weighted(false, 1f)
-    pgl.topMargin = Ui.dp(Ui.MARGIN)
-    panel.addView(pages, pgl)
-    val gamePage = clear(if (portrait) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL)
-    val playerPage = clear(LinearLayout.VERTICAL)
-    playerPage.visibility = View.GONE
-    pages.addView(gamePage, FrameLayout.LayoutParams(-1, -1))
-    pages.addView(playerPage, FrameLayout.LayoutParams(-1, -1))
-    gameTab.setOnClickListener {
-        showTab(gamePage, playerPage, gameTab, playerTab)
-        kill.visibility = View.VISIBLE // kill belongs to the game, not to the look
-    }
-    playerTab.setOnClickListener {
-        showTab(playerPage, gamePage, playerTab, gameTab)
-        kill.visibility = View.GONE
-    }
-
-    // ---- game tab: map + markers column ----
+/** Commander damage taken by the tile's player, per seat: the big map. */
+private fun MainActivity.damageMap(tile: TileView): View {
+    val game = game!!
+    val p = tile.player()
     val map = SeatMap(game, p, tile.rotation(), seats, store.colors, store.names, true)
-    val mapView = object : View(this) {
+    return object : View(this) {
         override fun onSizeChanged(vw: Int, vh: Int, ow: Int, oh: Int) {
             map.layout(0f, 0f, vw.toFloat(), vh.toFloat())
         }
@@ -141,13 +178,13 @@ internal fun MainActivity.showPlayer(tile: TileView) {
             return true
         }
     }
-    gamePage.addView(mapView, weighted(!portrait, 1f))
+}
 
+/** Monarch, initiative, ascend and the counters, beside the map (under it in portrait). */
+private fun MainActivity.markerColumn(tile: TileView, portrait: Boolean): View {
+    val game = game!!
+    val p = tile.player()
     val markers = clear(if (portrait) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL)
-    val mkl = if (portrait) LinearLayout.LayoutParams(-1, Ui.dp(104f))
-        else LinearLayout.LayoutParams(Ui.dp(170f), -1)
-    if (portrait) mkl.topMargin = Ui.dp(Ui.MARGIN) else mkl.leftMargin = Ui.dp(Ui.MARGIN)
-    gamePage.addView(markers, mkl)
     val labels = arrayOf("monarch", "initiative", "ascend", "poison", "exp", "tax")
     val icons = arrayOf(Icons.CROWN, Icons.DOOR, Icons.CITY, Icons.POISON, Icons.EXP, Icons.TAX)
     val cells = Array(labels.size) { Marker(this, labels[it], icons[it]) }
@@ -180,8 +217,12 @@ internal fun MainActivity.showPlayer(tile: TileView) {
         markers.addView(cells[i].root, lp)
     }
     showAll()
+    return markers
+}
 
-    // ---- player tab: name + presets with the mascot in the player's color beside, custom strip below ----
+/** Player tab: name + presets with the mascot in the player's color beside, custom strip below. */
+private fun MainActivity.lookPage(p: Int, onName: () -> Unit, onColor: (Int) -> Unit): View {
+    val playerPage = clear(LinearLayout.VERTICAL)
     val look = clear(LinearLayout.HORIZONTAL)
     playerPage.addView(look)
     val form = clear(LinearLayout.VERTICAL)
@@ -192,29 +233,7 @@ internal fun MainActivity.showPlayer(tile: TileView) {
     mal.leftMargin = Ui.dp(Ui.PAGE)
     look.addView(mascot, mal)
     form.addView(section("name"), spaced())
-    val name = EditText(this)
-    name.setText(store.names[p] ?: "")
-    name.hint = "player ${p + 1}"
-    name.setSingleLine()
-    name.setTextColor(Ui.GROUND)
-    name.setHintTextColor(0xFF606060.toInt())
-    name.typeface = Ui.REGULAR
-    name.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(Ui.BODY).toFloat())
-    name.setBackgroundColor(Ui.FIELD)
-    name.setPadding(Ui.dp(12f), 0, Ui.dp(12f), 0)
-    name.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(12))
-    name.addTextChangedListener(object : TextWatcher {
-        override fun beforeTextChanged(s: CharSequence, a: Int, b: Int, c: Int) { }
-        override fun onTextChanged(s: CharSequence, a: Int, b: Int, c: Int) { }
-        override fun afterTextChanged(s: Editable) {
-            val t = s.toString().trim { it <= ' ' }.lowercase(Locale.getDefault())
-            store.names[p] = if (t.isEmpty()) null else t
-            nameText.text = displayName(p)
-            for (q in 0 until store.players) (table.getChildAt(q) as TileView).refresh() // mini maps too
-            mapView.invalidate()
-        }
-    })
-    form.addView(name, LinearLayout.LayoutParams(Ui.dp(400f), Ui.dp(56f)))
+    form.addView(nameField(p, onName), LinearLayout.LayoutParams(Ui.dp(400f), Ui.dp(56f)))
 
     form.addView(section("color"), spaced())
     val ring = Ui.dp(4f)
@@ -225,12 +244,10 @@ internal fun MainActivity.showPlayer(tile: TileView) {
     lateinit var strip: HueStrip // set below: the strip and the swatches ring each other's pick
     fun pick(color: Int) {
         store.colors[p] = color
-        square.setBackgroundColor(color)
         mascot.setBody(color)
         for (k in Ui.PLAYER.indices) swatches[k].setStroke(if (Ui.PLAYER[k] == color) ring else 0, Ui.TEXT)
         strip.show(color)
-        for (k in 0 until store.players) table.getChildAt(k).invalidate() // mini maps too
-        mapView.invalidate()
+        onColor(color)
     }
     var swatchRow: LinearLayout? = null
     for (i in Ui.PLAYER.indices) {
@@ -251,13 +268,38 @@ internal fun MainActivity.showPlayer(tile: TileView) {
     }
 
     playerPage.addView(section("custom"), spaced())
-    strip = object : HueStrip(this@showPlayer) {
+    strip = object : HueStrip(this@lookPage) {
         override fun onPick(color: Int) {
             pick(color)
         }
     }
     strip.show(store.colors[p])
     playerPage.addView(strip, LinearLayout.LayoutParams(-1, Ui.dp(56f))) // the page's full width
+    return playerPage
+}
+
+private fun MainActivity.nameField(p: Int, onChange: () -> Unit): EditText {
+    val name = EditText(this)
+    name.setText(store.names[p] ?: "")
+    name.hint = "player ${p + 1}"
+    name.setSingleLine()
+    name.setTextColor(Ui.GROUND)
+    name.setHintTextColor(0xFF606060.toInt())
+    name.typeface = Ui.REGULAR
+    name.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(Ui.BODY).toFloat())
+    name.setBackgroundColor(Ui.FIELD)
+    name.setPadding(Ui.dp(12f), 0, Ui.dp(12f), 0)
+    name.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(12))
+    name.addTextChangedListener(object : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence, a: Int, b: Int, c: Int) { }
+        override fun onTextChanged(s: CharSequence, a: Int, b: Int, c: Int) { }
+        override fun afterTextChanged(s: Editable) {
+            val t = s.toString().trim { it <= ' ' }.lowercase(Locale.getDefault())
+            store.names[p] = if (t.isEmpty()) null else t
+            onChange()
+        }
+    })
+    return name
 }
 
 private fun MainActivity.displayName(p: Int): String = store.names[p] ?: "player ${p + 1}"
