@@ -24,7 +24,7 @@ private val random = Random()
 internal fun MainActivity.showMenu() {
     val panel = page()
     val overlay = popup(panel, 0, table.width, table.height)
-    panel.addView(header(text("menu", Ui.TITLE, Ui.LIGHT, Ui.TEXT), overlay))
+    panel.addView(header(text("menu", Ui.TITLE, Ui.REGULAR, Ui.TEXT), overlay))
 
     val body = clear(LinearLayout.HORIZONTAL)
     panel.addView(body, weighted(false, 1f))
@@ -62,7 +62,7 @@ internal fun MainActivity.showMenu() {
         val label = if (n == 2) "coin" else "d$n"
         val die = tileButton(label, false)
         die.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(Ui.CAPTION).toFloat())
-        die.typeface = Ui.MEDIUM
+        die.typeface = Ui.BOLD
         die.setCompoundDrawables(null, Icons.drawable(icons[i], Ui.dp(40f), false), null, null)
         die.compoundDrawablePadding = Ui.dp(6f)
         die.setPadding(0, Ui.dp(14f), 0, Ui.dp(12f)) // air between the die and the button's edge
@@ -126,7 +126,7 @@ private fun MainActivity.resultBlock(parent: LinearLayout, upsideDown: Boolean):
     block.gravity = Gravity.BOTTOM
     if (upsideDown) block.rotation = 180f
     val caption = text("", Ui.SECTION, Ui.REGULAR, Ui.TEXT_DIM)
-    val value = text("", 160f, Ui.THIN, Ui.TEXT)
+    val value = text("", 160f, Ui.REGULAR, Ui.TEXT)
     value.setSingleLine()
     block.addView(caption)
     block.addView(value)

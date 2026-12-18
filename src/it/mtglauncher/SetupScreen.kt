@@ -13,7 +13,7 @@ internal fun MainActivity.showSetup() {
     root.gravity = Gravity.CENTER_VERTICAL
     val pad = Ui.dp(Ui.PAGE) * 2
     root.setPadding(pad, 0, pad, 0)
-    root.addView(text("new game", Ui.TITLE, Ui.LIGHT, Ui.TEXT))
+    root.addView(text("new game", Ui.TITLE, Ui.REGULAR, Ui.TEXT))
     root.addView(section("players"), spaced())
     root.addView(choices(intArrayOf(2, 3, 4, 5, 6), true))
     root.addView(section("starting life"), spaced())

@@ -53,19 +53,19 @@ object Ui {
     const val MASCOT_HAT = 0xFF8A6FB8.toInt()
     const val MASCOT_STAR = 0xFFF2E6C2.toInt()
 
-    // ---- Type (Roboto, the system font) ----
-    val THIN: Typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL)
-    val LIGHT: Typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
-    val REGULAR: Typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-    val MEDIUM: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    // ---- Type (JetBrains Mono, assets/fonts/), loaded in init ----
+    lateinit var REGULAR: Typeface
+        private set
+    lateinit var BOLD: Typeface
+        private set
 
-    const val TITLE = 64f          // Light: popup titles
-    const val PIVOT = 48f          // Light: tab headers (active TEXT, others TEXT_DIM)
-    const val DELTA = 40f          // Light: temporary life change, dice results caption
-    const val BODY = 24f           // Regular: buttons, counters
-    const val SECTION = 22f        // Regular, TEXT_DIM: section headers
-    const val CAPTION = 16f        // Medium: small labels
-    const val LIFE = 0.44f        // Light: life total, fraction of the tile height
+    const val TITLE = 64f          // popup titles
+    const val PIVOT = 48f          // tab headers (active TEXT, others TEXT_DIM)
+    const val DELTA = 40f          // temporary life change, dice results caption
+    const val BODY = 24f           // buttons, counters
+    const val SECTION = 22f        // TEXT_DIM: section headers
+    const val CAPTION = 16f        // small labels
+    const val LIFE = 0.44f        // life total, fraction of the tile height
 
     // ---- Space and shape ----
     const val GAP = 4f             // between tiles and cells
@@ -85,6 +85,8 @@ object Ui {
      * targets usable. Real size (bars included), so the tablet stays at exactly 1.
      */
     fun init(a: Activity) {
+        REGULAR = Typeface.createFromAsset(a.assets, "fonts/JetBrainsMono-Regular.ttf")
+        BOLD = Typeface.createFromAsset(a.assets, "fonts/JetBrainsMono-Bold.ttf")
         val m = DisplayMetrics()
         a.windowManager.defaultDisplay.getRealMetrics(m)
         val longDp = maxOf(m.widthPixels, m.heightPixels) / m.density

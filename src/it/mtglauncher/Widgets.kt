@@ -40,7 +40,7 @@ internal fun MainActivity.confirm(title: String, message: String, action: String
     val pad = Ui.dp(Ui.PAGE)
     band.setPadding(pad * 2, pad, pad * 2, pad)
     val overlay = popup(band, 0, table.width, -2)
-    band.addView(text(title, Ui.TITLE, Ui.LIGHT, Ui.TEXT))
+    band.addView(text(title, Ui.TITLE, Ui.REGULAR, Ui.TEXT))
     val body = text(message, Ui.BODY, Ui.REGULAR, Ui.TEXT_DIM)
     body.setLineSpacing(0f, 1.3f)
     val bl = LinearLayout.LayoutParams(-1, -2)
@@ -137,7 +137,7 @@ internal fun Context.outlined(s: String): TextView {
 
 /** Small round −/+ button with a white ring. */
 internal fun Context.roundButton(s: String): TextView {
-    val t = text(s, 28f, Ui.LIGHT, Ui.TEXT)
+    val t = text(s, 28f, Ui.REGULAR, Ui.TEXT)
     t.gravity = Gravity.CENTER
     val g = GradientDrawable()
     g.shape = GradientDrawable.OVAL

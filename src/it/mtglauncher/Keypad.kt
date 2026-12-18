@@ -16,7 +16,7 @@ internal fun MainActivity.showKeypad(tile: TileView) {
     val textPx = size / 6f * 0.45f
 
     val digits = StringBuilder()
-    val display = sized(text(tile.life().toString(), 0f, Ui.THIN, Ui.TEXT_DIM), textPx * 1.6f)
+    val display = sized(text(tile.life().toString(), 0f, Ui.REGULAR, Ui.TEXT_DIM), textPx * 1.6f)
     display.gravity = Gravity.CENTER
     pad.addView(display, cell(false))
 
@@ -26,7 +26,7 @@ internal fun MainActivity.showKeypad(tile: TileView) {
         for (k in r * 3 until r * 3 + 3) {
             val key = keys[k]
             val b = sized(tileButton(key, false), textPx)
-            b.typeface = Ui.LIGHT
+            b.typeface = Ui.REGULAR
             b.setOnClickListener {
                 if (key == "C") digits.setLength(0)
                 else if (key == "<") { if (digits.isNotEmpty()) digits.setLength(digits.length - 1) }

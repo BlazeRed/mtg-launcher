@@ -38,10 +38,10 @@ class SeatMap(
     init {
         text.color = Ui.TEXT
         text.textAlign = Paint.Align.CENTER
-        text.typeface = if (controls) Ui.LIGHT else Ui.REGULAR
+        text.typeface = Ui.REGULAR
         hint.color = Ui.HINT // same faint "−"/"+" as the tile
         hint.textAlign = Paint.Align.CENTER
-        hint.typeface = Ui.THIN
+        hint.typeface = Ui.REGULAR
         label.color = Ui.TEXT
         label.typeface = Ui.REGULAR
         label.textSize = Ui.dp(18f).toFloat()

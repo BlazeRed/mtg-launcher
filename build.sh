@@ -23,9 +23,10 @@ rm -rf "$OUT" && mkdir -p "$OUT/classes" "$OUT/test"
 # Target 34: installable on Android 15+ (needs >= 24). Not 35/36: they force edge-to-edge and
 # predictive Back (onBackPressed no longer called on 16), which would break the kiosk.
 # Only resource: the launcher icon (res/mipmap-*, rendered from docs/mascot.svg).
+# Assets: the fonts (assets/fonts/, OFL).
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest AndroidManifest.xml \
-    --min-sdk-version 23 --target-sdk-version 34 --proguard "$OUT/aapt.pro" "$OUT/res.zip"
+    --min-sdk-version 23 --target-sdk-version 34 --proguard "$OUT/aapt.pro" -A assets "$OUT/res.zip"
 
 "$KOTLIN_HOME/bin/kotlinc" -no-jdk -jvm-target 1.8 -classpath "$JAR" -d "$OUT/classes" \
     $(find src -name '*.kt')

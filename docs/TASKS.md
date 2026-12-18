@@ -165,7 +165,7 @@ Decisions: JetBrains Mono (OFL); flat colors, radius 0; selected item = white fi
 block shadow; `//` before section headers (no `_`); current mascot stays. Keypad and confirm
 dialog are not in the mockups: same rules.
 
-- ⬜ **T29 Font.** JetBrains Mono Regular + Bold in `assets/fonts/` with `OFL.txt` (from the
+- ✅ **T29 Font.** JetBrains Mono Regular + Bold in `assets/fonts/` with `OFL.txt` (from the
   official JetBrains repository); `-A assets` on `aapt2 link` in `build.sh`; typefaces loaded in
   `Ui.init`. *Test:* the tablet shows the new font.
 - ⬜ **T30 Square shapes.** Menu button, icon buttons and close "✕" square; icons with square caps

@@ -70,11 +70,11 @@ class TileView(
     }
 
     init {
-        life.typeface = Ui.LIGHT
-        delta.typeface = Ui.LIGHT
-        name.typeface = Ui.LIGHT
+        life.typeface = Ui.REGULAR
+        delta.typeface = Ui.REGULAR
+        name.typeface = Ui.BOLD
         counters.typeface = Ui.REGULAR
-        hint.typeface = Ui.THIN
+        hint.typeface = Ui.REGULAR
         for (p in arrayOf(life, delta, counters, name)) p.color = Ui.TEXT
         counters.alpha = 0xD9
         hint.color = Ui.HINT
