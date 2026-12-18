@@ -178,7 +178,7 @@ dialog are not in the mockups: same rules.
   counters), starter flag bottom right, counters stay top left. The mini map wins the tap over the
   keypad band: the keypad stays reachable above it. *Test:* 2-6 players, all counters and a
   12-letter name.
-- ⬜ **T34 Counter cells.** While counting: icon left, number right, full-height "−" strip; tap
+- ✅ **T34 Counter cells.** While counting: icon left, number right, full-height "−" strip; tap
   elsewhere in the cell = +1; at zero, centered as now. Remove `roundButton` (`PlayerScreen.kt`,
   `Widgets.kt`). *Test:* +1, -1, back to zero, also in portrait.
 - ✅ **T35 Menu.** Labels `settings` and `exit`; game and system actions in three equal columns

@@ -3,7 +3,6 @@ package it.mtglauncher
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Path
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.text.Editable
 import android.text.InputFilter
@@ -48,7 +47,7 @@ internal fun MainActivity.showPlayer(tile: TileView) {
     val gamePage = clear(if (portrait) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL)
     val map = damageMap(tile)
     gamePage.addView(map, weighted(!portrait, 1f))
-    val mkl = if (portrait) LinearLayout.LayoutParams(-1, Ui.dp(104f))
+    val mkl = if (portrait) LinearLayout.LayoutParams(-1, Ui.dp(190f)) // two rows of cells
         else LinearLayout.LayoutParams(Ui.dp(170f), -1)
     if (portrait) mkl.topMargin = Ui.dp(Ui.MARGIN) else mkl.leftMargin = Ui.dp(Ui.MARGIN)
     gamePage.addView(markerColumn(tile, portrait), mkl)
@@ -185,7 +184,9 @@ private fun MainActivity.damageMap(tile: TileView): View {
 private fun MainActivity.markerColumn(tile: TileView, portrait: Boolean): View {
     val game = tile.game
     val p = tile.player()
-    val markers = clear(if (portrait) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL)
+    // Portrait (side seats): two rows of three, a counting cell needs the width.
+    val markers = clear(LinearLayout.VERTICAL)
+    var line = markers
     val labels = arrayOf("monarch", "initiative", "ascend", "poison", "exp", "tax")
     val icons = arrayOf(Icons.CROWN, Icons.DOOR, Icons.CITY, Icons.POISON, Icons.EXP, Icons.TAX)
     val cells = Array(labels.size) { Marker(this, labels[it], icons[it]) }
@@ -193,13 +194,13 @@ private fun MainActivity.markerColumn(tile: TileView, portrait: Boolean): View {
         cells[0].show(game.monarch == p, 0)
         cells[1].show(game.initiative == p, 0)
         cells[2].show(game.ascended[p], 0)
-        cells[3].show(game.poison[p] > 0, game.poison[p])
-        cells[4].show(game.experience[p] > 0, game.experience[p])
-        cells[5].show(game.tax[p] > 0, game.tax[p])
+        cells[3].show(false, game.poison[p])
+        cells[4].show(false, game.experience[p])
+        cells[5].show(false, game.tax[p])
     }
     for (i in labels.indices) {
         // Toggles: monarch and initiative have one holder (taking one clears every other
-        // tile), ascend is per player. Counters: tap +1 (tax +2), "−" beside the value.
+        // tile), ascend is per player. Counters: tap +1 (tax +2), "−" strip on the right.
         cells[i].root.setOnClickListener {
             if (i == 0) game.toggleMonarch(p)
             else if (i == 1) game.toggleInitiative(p)
@@ -213,9 +214,16 @@ private fun MainActivity.markerColumn(tile: TileView, portrait: Boolean): View {
             showAll()
             tile.refresh()
         }
+        if (portrait && i % 3 == 0) {
+            line = clear(LinearLayout.HORIZONTAL)
+            val rl = weighted(false, 1f)
+            if (i > 0) rl.topMargin = Ui.dp(8f)
+            markers.addView(line, rl)
+        }
         val lp = weighted(portrait, 1f)
-        if (i < labels.size - 1) { if (portrait) lp.rightMargin = Ui.dp(8f) else lp.bottomMargin = Ui.dp(8f) }
-        markers.addView(cells[i].root, lp)
+        if (portrait) { if (i % 3 > 0) lp.leftMargin = Ui.dp(8f) }
+        else if (i > 0) lp.topMargin = Ui.dp(8f)
+        line.addView(cells[i].root, lp)
     }
     showAll()
     return markers
@@ -316,49 +324,47 @@ private fun MainActivity.showTab(show: View, hide: View, on: TextView, off: Text
 }
 
 /**
- * Marker cell: icon with the value beside it (hidden at 0) and a small "−" after the value,
- * label under. On (toggle on, or counter above 0): white with black content.
+ * Marker cell: icon over its label. A toggle that is on is white with black content. A counter
+ * above 0 adds its value and a full-height "−" strip on the right.
  */
 private class Marker(ctx: Context, name: String, path: Path) {
-    val root = ctx.clear(LinearLayout.VERTICAL)
-    val icon: Drawable
-    val value: TextView
-    val label: TextView
-    val minus: TextView
+    val root = ctx.clear(LinearLayout.HORIZONTAL)
+    private val icon = Icons.drawable(path, Ui.dp(30f), false)
+    private val label = ctx.text(name, Ui.CAPTION, Ui.BOLD, Ui.TEXT)
+    private val value = ctx.text("", 34f, Ui.BOLD, Ui.TEXT)
+    private val edge = View(ctx) // black line before the strip
+    val minus = ctx.text("−", 32f, Ui.REGULAR, Ui.TEXT)
 
     init {
-        root.gravity = Gravity.CENTER
-        val row = ctx.clear(LinearLayout.HORIZONTAL)
-        row.gravity = Gravity.CENTER // the row is full width: center icon, value and "−"
+        root.gravity = Gravity.CENTER_VERTICAL
+        val column = ctx.clear(LinearLayout.VERTICAL)
+        column.gravity = Gravity.CENTER
         val iconView = View(ctx)
-        icon = Icons.drawable(path, Ui.dp(30f), false)
         iconView.background = icon
-        row.addView(iconView, LinearLayout.LayoutParams(Ui.dp(30f), Ui.dp(30f)))
-        value = ctx.text("", 30f, Ui.REGULAR, Ui.TEXT)
-        val vl = LinearLayout.LayoutParams(-2, -2)
-        vl.leftMargin = Ui.dp(10f)
-        row.addView(value, vl)
-        minus = ctx.roundButton("−")
-        val ml = LinearLayout.LayoutParams(Ui.dp(36f), Ui.dp(36f))
-        ml.leftMargin = Ui.dp(10f)
-        row.addView(minus, ml)
-        root.addView(row)
-        label = ctx.text(name, Ui.CAPTION, Ui.BOLD, Ui.TEXT)
+        column.addView(iconView, LinearLayout.LayoutParams(Ui.dp(30f), Ui.dp(30f)))
         val ll = LinearLayout.LayoutParams(-2, -2)
         ll.topMargin = Ui.dp(8f)
-        root.addView(label, ll)
+        column.addView(label, ll)
+        root.addView(column, weighted(true, 1f))
+        val vl = LinearLayout.LayoutParams(-2, -2)
+        vl.rightMargin = Ui.dp(10f)
+        root.addView(value, vl)
+        edge.setBackgroundColor(Ui.GROUND)
+        root.addView(edge, LinearLayout.LayoutParams(Ui.dp(Ui.STROKE), -1))
+        minus.gravity = Gravity.CENTER
+        minus.setBackgroundColor(Ui.DIVIDER)
+        root.addView(minus, LinearLayout.LayoutParams(Ui.dp(56f), -1))
     }
 
     fun show(on: Boolean, count: Int) {
         val fg = if (on) Ui.GROUND else Ui.TEXT
         root.setBackgroundColor(if (on) Ui.TEXT else Ui.SURFACE)
         icon.setTint(fg)
-        value.setTextColor(fg)
         label.setTextColor(fg)
         value.text = count.toString()
-        value.visibility = if (count > 0) View.VISIBLE else View.GONE
-        minus.visibility = if (count > 0) View.VISIBLE else View.GONE
-        minus.setTextColor(fg)
-        (minus.background as GradientDrawable).setStroke(Ui.dp(Ui.STROKE), fg)
+        val counting = if (count > 0) View.VISIBLE else View.GONE
+        value.visibility = counting
+        edge.visibility = counting
+        minus.visibility = counting
     }
 }

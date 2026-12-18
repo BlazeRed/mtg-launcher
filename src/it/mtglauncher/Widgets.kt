@@ -166,16 +166,6 @@ internal fun Context.outlined(s: String): TextView {
     return t
 }
 
-/** Small −/+ button with a white outline. */
-internal fun Context.roundButton(s: String): TextView {
-    val t = text(s, 28f, Ui.REGULAR, Ui.TEXT)
-    t.gravity = Gravity.CENTER
-    val g = GradientDrawable()
-    g.setStroke(Ui.dp(Ui.STROKE), Ui.TEXT)
-    t.background = g
-    return t
-}
-
 /** Section header spacing: some air above, a little below. */
 internal fun spaced(): LinearLayout.LayoutParams {
     val lp = LinearLayout.LayoutParams(-2, -2)
