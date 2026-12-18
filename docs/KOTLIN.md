@@ -36,7 +36,7 @@ Branch: `feature/kotlin`. Goal: same app, written in Kotlin, with `MainActivity`
 
 *Test:* `compare` on the same build reports no difference. Full checklist passes.
 
-### K1 — R8 replaces D8 (still all Java)
+### K1 — R8 replaces D8 (still all Java) — done, full checklist pending
 
 - `build.sh`: R8 (`com.android.tools.r8.R8` in `build-tools/36.1.0/lib/d8.jar`), keep rules from
   `aapt2 link --proguard`, plus `-dontobfuscate` for readable stack traces.

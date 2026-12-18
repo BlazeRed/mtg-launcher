@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a signed debug APK without Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner.
+# Build a signed debug APK without Gradle: aapt2 -> javac -> R8 -> zipalign -> apksigner.
 # Usage: ./build.sh            build build/mtg-launcher-<versionName>.apk
 #        ./build.sh install    build and install on the connected device (adb)
 set -euo pipefail
@@ -24,7 +24,7 @@ java -cp "$OUT/test" GameStateCheck
 # Only resource: the launcher icon (res/mipmap-*, rendered from docs/mascot.svg).
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest AndroidManifest.xml \
-    --min-sdk-version 23 --target-sdk-version 34 "$OUT/res.zip"
+    --min-sdk-version 23 --target-sdk-version 34 --proguard "$OUT/aapt.pro" "$OUT/res.zip"
 
 # javac may write some classes even when it fails: its exit status decides, not the output folder.
 javac_ok=0
@@ -33,7 +33,10 @@ javac -nowarn -source 8 -target 8 -bootclasspath "$JAR:$BT/core-lambda-stubs.jar
 grep -v 'bootstrap classpath' "$OUT/javac.log" || true
 [ "$javac_ok" -eq 0 ] || { echo "javac failed"; exit 1; }
 
-"$BT/d8" --min-api 23 --lib "$JAR" --output "$OUT" $(find "$OUT/classes" -name '*.class')
+# R8 shrinks, no obfuscation (readable stack traces). Keep rules for manifest classes: aapt2.
+echo '-dontobfuscate' > "$OUT/r8.pro"
+java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 23 --lib "$JAR" \
+    --pg-conf "$OUT/aapt.pro" --pg-conf "$OUT/r8.pro" --output "$OUT" $(find "$OUT/classes" -name '*.class')
 (cd "$OUT" && zip -q unsigned.apk classes.dex)
 
 "$BT/zipalign" -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
