@@ -236,7 +236,7 @@ private fun MainActivity.lookPage(p: Int, onName: () -> Unit, onColor: (Int) -> 
     playerPage.addView(look)
     val form = clear(LinearLayout.VERTICAL)
     look.addView(form)
-    val mascot = Mascot(this)
+    val mascot = Mascot(this, true)
     mascot.setBody(store.colors[p])
     val mal = weighted(true, 1f)
     mal.leftMargin = Ui.dp(Ui.PAGE)

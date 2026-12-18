@@ -49,11 +49,6 @@ object Ui {
         0xFF5E5E66.toInt(), // graphite
     )
 
-    /** Mascot (and launcher icon, docs/mascot.svg): Android green robot, lavender hat, cream star. */
-    const val MASCOT = 0xFF3DDC84.toInt()
-    const val MASCOT_HAT = 0xFF8A6FB8.toInt()
-    const val MASCOT_STAR = 0xFFF2E6C2.toInt()
-
     // ---- Type (JetBrains Mono, assets/fonts/), loaded in init ----
     lateinit var REGULAR: Typeface
         private set

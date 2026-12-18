@@ -16,14 +16,15 @@ Mockups (canvas, private to the owner): https://claude.ai/artifact/8tXPoEZmy3K2e
   menu button are squares. The one shadow is the hard block shadow (`SHADOW`, `SHADOW_OFFSET`)
   under a selected button (setup choices, picked die); its parents need `clipChildren = false`.
 - Player colors: lively, not neon, white text at least 3:1 (large text). 18 presets (`Ui.PLAYER`,
-  from Color Hunt's most liked palettes, the first 6 = seat defaults), never the mascot's hat lavender; plus "custom": 48 flat hue tiles, the page's full width
+  from Color Hunt's most liked palettes, the first 6 = seat defaults), never the mascot's hat purple; plus "custom": 48 flat hue tiles, the page's full width
   (`HueStrip`), each darkened in code until white text reaches 3:1.
 - Icons: white lines on a 24-unit grid, stroke `ICON_STROKE`, square caps and miter joins. No emoji,
   no image files.
-- Mascot "gamadōshi" (`Mascot.kt`): Android robot head under a wizard hat, the only filled, colored
-  figure. Head only, everywhere: launcher icon (`docs/mascot.svg` → `res/mipmap-*`), right side of
-  setup, in the player's color on the player tab (no name: the name goes only in the menu's title
-  row). The tile mini map sits on black like the table.
+- Mascot "gamadōshi" (`Mascot.kt`): frog wizard, the only filled, colored figure. Drawn from
+  `assets/images/`: full body (`gamadoshi.svg`) on the right side of setup and on the player tab,
+  where the skin (`#695b42` in the SVG) takes the player's color; head only
+  (`gamadoshi-head.svg`) in the menu's title row and as launcher icon (`res/mipmap-*`, rendered
+  from it). The name goes in the menu's title row and, on setup, under the mascot's feet, level with "start". The tile mini map sits on black like the table.
 - Wallpaper: `docs/wallpaper.html` (source, render command inside) → `docs/wallpaper.png` (2048x1536),
   set by hand on the tablet (lock screen / fallback launcher).
 - Primary button: white fill, black text. Secondary: white outline. Selected: white fill (buttons

@@ -22,8 +22,8 @@ rm -rf "$OUT" && mkdir -p "$OUT/classes" "$OUT/test"
 
 # Target 34: installable on Android 15+ (needs >= 24). Not 35/36: they force edge-to-edge and
 # predictive Back (onBackPressed no longer called on 16), which would break the kiosk.
-# Only resource: the launcher icon (res/mipmap-*, rendered from docs/mascot.svg).
-# Assets: the fonts (assets/fonts/, OFL).
+# Only resource: the launcher icon (res/mipmap-*, rendered from assets/images/gamadoshi-head.svg).
+# Assets: the fonts (assets/fonts/, OFL) and the mascot SVGs (assets/images/, read by Mascot.kt).
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest AndroidManifest.xml \
     --min-sdk-version 23 --target-sdk-version 34 --proguard "$OUT/aapt.pro" -A assets "$OUT/res.zip"

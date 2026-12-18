@@ -86,6 +86,7 @@ in progress).
   to `/data/local/tmp` and `adb shell pm install -r` it.
 - UI built entirely in code (Kotlin; no XML layouts, no AndroidX,
   only library `kotlin-stdlib`). Only resource: the
-  launcher icon PNGs in `res/mipmap-*`, rendered from `docs/mascot.svg`. Only assets: the
-  JetBrains Mono fonts and their `OFL.txt` in `assets/fonts/`.
+  launcher icon PNGs in `res/mipmap-*`, rendered from
+  `assets/images/gamadoshi-head.svg`. Only assets: the JetBrains Mono fonts and their `OFL.txt` in
+  `assets/fonts/`, the mascot SVGs in `assets/images/`.
 - After the first install: press Home on the tablet and pick "Wizādo" → "Always".

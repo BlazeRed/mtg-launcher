@@ -1,7 +1,6 @@
 package it.wizado
 
 import android.view.Gravity
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -10,10 +9,8 @@ import android.widget.TextView
 internal fun MainActivity.showSetup() {
     game = null // a kill while here comes back to setup, not to the old game
     val root = linear(LinearLayout.VERTICAL)
-    root.gravity = Gravity.CENTER_VERTICAL
     root.clipChildren = false // block shadows
     val pad = Ui.dp(Ui.PAGE) * 2
-    root.setPadding(pad, 0, pad, 0)
     root.addView(text("new game", Ui.TITLE, Ui.REGULAR, Ui.TEXT))
     root.addView(section("players"), spaced())
     root.addView(choices(intArrayOf(2, 3, 4, 5, 6), true))
@@ -24,13 +21,25 @@ internal fun MainActivity.showSetup() {
     val lp = LinearLayout.LayoutParams(Ui.dp(280f), Ui.dp(64f))
     lp.topMargin = Ui.dp(Ui.PAGE)
     root.addView(start, lp)
-    val screen = FrameLayout(this)
-    screen.addView(root, FrameLayout.LayoutParams(-1, -1))
-    val side = Ui.dp(320f)
-    val at = FrameLayout.LayoutParams(side, side, Gravity.CENTER_VERTICAL or Gravity.RIGHT)
-    at.rightMargin = pad
-    screen.addView(Mascot(this), at)
-    setContentView(screen)
+    // Form and mascot share one row, so the name under its feet lines up with the start button.
+    val screen = linear(LinearLayout.HORIZONTAL)
+    screen.clipChildren = false
+    screen.setPadding(pad, 0, pad, 0)
+    screen.addView(root, LinearLayout.LayoutParams(0, -2, 1f))
+    val figure = linear(LinearLayout.VERTICAL)
+    figure.gravity = Gravity.BOTTOM
+    val art = LinearLayout.LayoutParams(-1, Ui.dp(220f)) // the art's aspect
+    art.bottomMargin = -Ui.dp(18f) // feet close to the name
+    figure.addView(Mascot(this, true), art)
+    val name = text(Mascot.NAME, Ui.BODY, Ui.REGULAR, Ui.TEXT)
+    name.gravity = Gravity.CENTER
+    figure.addView(name, LinearLayout.LayoutParams(-1, Ui.dp(64f))) // as tall as start
+    screen.addView(figure, LinearLayout.LayoutParams(Ui.dp(320f), -1))
+    val page = linear(LinearLayout.VERTICAL) // centers the row, which is as tall as the form
+    page.gravity = Gravity.CENTER_VERTICAL
+    page.clipChildren = false
+    page.addView(screen, LinearLayout.LayoutParams(-1, -2))
+    setContentView(page)
 }
 
 private fun MainActivity.choices(values: IntArray, isPlayers: Boolean): LinearLayout {

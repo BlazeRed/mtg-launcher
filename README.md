@@ -10,9 +10,9 @@ no network, no permissions, no ads.
 Free to use. Built mainly for a 4:3 landscape tablet (8", 2048x1536): on screens with other
 proportions, such as phones or 16:9 tablets, some layouts may look off.
 
-<img src="docs/mascot.svg" alt="Gamadōshi, the app's mascot" width="96">
+<img src="assets/images/gamadoshi.svg" alt="Gamadōshi, the app's mascot" width="192">
 
-Meet **gamadōshi**, the Android robot under a wizard hat: app icon and mascot.
+Meet **gamadōshi**, a frog wizard with a hat and a staff: app icon and mascot.
 
 ## Screenshots
 
