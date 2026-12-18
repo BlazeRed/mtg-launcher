@@ -12,7 +12,7 @@ proportions, such as phones or 16:9 tablets, some layouts may look off.
 
 <img src="assets/images/gamadoshi.svg" alt="Gamadōshi, the app's mascot" width="192">
 
-Meet **gamadōshi**, a frog wizard with a hat and a staff: app icon and mascot.
+Meet **gamadōshi**.
 
 ## Screenshots
 
@@ -21,6 +21,8 @@ Meet **gamadōshi**, a frog wizard with a hat and a staff: app icon and mascot.
 | ![New game: players and starting life](docs/screenshots/setup.png) | ![Four tiles facing their players, with a running -7 delta](docs/screenshots/table.png) |
 | **Menu** | **Player screen** |
 | ![Menu: game, dice and system actions](docs/screenshots/menu.png) | ![Commander damage from each opponent and extra counters](docs/screenshots/player.png) |
+| **Name and color** | |
+| ![Player tab: name, colors, mascot in the player's color](docs/screenshots/look.png) | |
 
 ## Design
 
