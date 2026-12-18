@@ -61,6 +61,14 @@ public class GameStateCheck {
         check(back.save().equals(saved) && back.commander[2][1] == 20 && back.ascended[2] && back.initiative == 3,
             "save/load round trip");
 
+        // A literal save from 1.0.1: a game saved on a device must survive every update.
+        String v101 = "2 33 3 1 2 0 1 0 20 40 0 0 0 1 0 1 0 1 -1";
+        GameState old = GameState.load(v101);
+        check(old.players == 2 && old.life[0] == 33 && old.poison[0] == 3 && old.experience[0] == 1 && old.tax[0] == 2
+            && old.ascended[0] && !old.killed[0] && old.commander[0][1] == 20 && old.life[1] == 40 && old.killed[1]
+            && old.commander[1][0] == 1 && old.monarch == 1 && old.initiative == -1 && old.save().equals(v101),
+            "1.0.1 save format");
+
         for (int n = 2; n <= 6; n++) checkSeats(n);
 
         System.out.println("GameStateCheck OK");
