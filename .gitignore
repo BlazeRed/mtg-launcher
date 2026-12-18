@@ -21,3 +21,6 @@ Thumbs.db
 
 # Local Claude settings
 .claude/settings.local.json
+
+# Screenshot check output
+test/shots/

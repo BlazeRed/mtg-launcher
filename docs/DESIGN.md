@@ -1,7 +1,7 @@
 # Design
 
-Metro-inspired look. Tokens live in code: `src/it/mtglauncher/Ui.java` (colors, type, space) and
-`Icons.java` (line icons as `Path`). New UI takes every value from there.
+Metro-inspired look. Tokens live in code: `src/it/mtglauncher/Ui.kt` (colors, type, space) and
+`Icons.kt` (line icons as `Path`). New UI takes every value from there.
 
 Mockup (canvas, private to the owner): https://claude.ai/artifact/5BYtZxgLe2iAQ66HEidMsF
 
@@ -15,7 +15,7 @@ Mockup (canvas, private to the owner): https://claude.ai/artifact/5BYtZxgLe2iAQ6
   from Color Hunt's most liked palettes, the first 6 = seat defaults), never the mascot's hat lavender; plus "custom": 48 flat hue tiles, the page's full width
   (`HueStrip`), each darkened in code until white text reaches 3:1.
 - Icons: white lines on a 24-unit grid, stroke `ICON_STROKE`. No emoji, no image files.
-- Mascot "arcanoide" (`Mascot.java`): Android robot under a wizard hat, the only filled, colored
+- Mascot "arcanoide" (`Mascot.kt`): Android robot under a wizard hat, the only filled, colored
   figure. Head only = launcher icon (`docs/mascot.svg` → `res/mipmap-*`); full body on screens:
   peeking from the right edge in setup, in the player's color on the player tab (no name: the name
   goes only with the head, at the bottom left of the menu). The tile mini map sits on black like the table.
