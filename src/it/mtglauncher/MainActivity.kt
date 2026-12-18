@@ -19,7 +19,7 @@ class MainActivity : Activity() {
     internal lateinit var table: FrameLayout // tiles (child p = player p), menu button, popups on top
         private set
     internal var game: GameState? = null
-    internal lateinit var seats: Array<FloatArray>
+    internal lateinit var seats: Array<Seat>
         private set
     internal lateinit var store: Store
         private set
@@ -94,7 +94,7 @@ class MainActivity : Activity() {
     }
 
     /** Child i < seats.length goes in seat i (GAP/2 inset); later children (popups) fill the table. */
-    private class SeatLayout(ctx: Context, private val seats: Array<FloatArray>) : FrameLayout(ctx) {
+    private class SeatLayout(ctx: Context, private val seats: Array<Seat>) : FrameLayout(ctx) {
         private val inset = Ui.dp(Ui.GAP) / 2
 
         override fun onMeasure(widthSpec: Int, heightSpec: Int) {
@@ -105,8 +105,8 @@ class MainActivity : Activity() {
             while (i < seats.size && i < childCount) {
                 val s = seats[i]
                 getChildAt(i).measure(
-                    MeasureSpec.makeMeasureSpec(Math.round(s[Seats.W] * w) - 2 * inset, MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(Math.round(s[Seats.H] * h) - 2 * inset, MeasureSpec.EXACTLY))
+                    MeasureSpec.makeMeasureSpec(Math.round(s.w * w) - 2 * inset, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(Math.round(s.h * h) - 2 * inset, MeasureSpec.EXACTLY))
                 i++
             }
         }
@@ -118,8 +118,8 @@ class MainActivity : Activity() {
             var i = 0
             while (i < seats.size && i < childCount) {
                 val s = seats[i]
-                val x = Math.round(s[Seats.X] * w) + inset
-                val y = Math.round(s[Seats.Y] * h) + inset
+                val x = Math.round(s.x * w) + inset
+                val y = Math.round(s.y * h) + inset
                 val v = getChildAt(i)
                 v.layout(x, y, x + v.measuredWidth, y + v.measuredHeight)
                 i++

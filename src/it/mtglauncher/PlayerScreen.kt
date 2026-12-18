@@ -87,7 +87,7 @@ private class PlayerHeader(
 
 /** Name line (color square + name), pivot headers under it; kill on the right. */
 private fun MainActivity.playerHeader(tile: TileView): PlayerHeader {
-    val game = game!!
+    val game = tile.game
     val p = tile.player()
     val top = clear(LinearLayout.HORIZONTAL)
     top.gravity = Gravity.CENTER_VERTICAL
@@ -128,7 +128,7 @@ private fun MainActivity.playerHeader(tile: TileView): PlayerHeader {
 
 /** Commander damage taken by the tile's player, per seat: the big map. */
 private fun MainActivity.damageMap(tile: TileView): View {
-    val game = game!!
+    val game = tile.game
     val p = tile.player()
     val map = SeatMap(game, p, tile.rotation(), seats, store.colors, store.names, true)
     return object : View(this) {
@@ -141,7 +141,7 @@ private fun MainActivity.damageMap(tile: TileView): View {
         }
 
         // Same as the tile: tap a button ±1, hold it ±10 every LONG_PRESS_MS.
-        var src = 0
+        var src: Int? = null
         var step = 0
         var held = false
         val repeat = object : Runnable {
@@ -153,8 +153,9 @@ private fun MainActivity.damageMap(tile: TileView): View {
         }
 
         fun damage(d: Int) {
+            val source = src ?: return
             val before = game.life[p]
-            game.changeCommander(p, src, d)
+            game.changeCommander(p, source, d)
             tile.lifeChanged(game.life[p] - before)
             tile.refresh() // mini map, even when life did not change (damage already 0)
             map.update()
@@ -165,7 +166,7 @@ private fun MainActivity.damageMap(tile: TileView): View {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     src = map.seatAt(e.x, e.y)
-                    step = if (src < 0) 0 else map.buttonAt(src, e.x, e.y)
+                    step = src?.let { map.buttonAt(it, e.x, e.y) } ?: 0
                     held = false
                     if (step != 0) postDelayed(repeat, TileView.LONG_PRESS_MS.toLong())
                 }
@@ -182,7 +183,7 @@ private fun MainActivity.damageMap(tile: TileView): View {
 
 /** Monarch, initiative, ascend and the counters, beside the map (under it in portrait). */
 private fun MainActivity.markerColumn(tile: TileView, portrait: Boolean): View {
-    val game = game!!
+    val game = tile.game
     val p = tile.player()
     val markers = clear(if (portrait) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL)
     val labels = arrayOf("monarch", "initiative", "ascend", "poison", "exp", "tax")
@@ -203,12 +204,12 @@ private fun MainActivity.markerColumn(tile: TileView, portrait: Boolean): View {
             if (i == 0) game.toggleMonarch(p)
             else if (i == 1) game.toggleInitiative(p)
             else if (i == 2) game.toggleAscended(p)
-            else count(p, i, 1)
+            else game.count(p, i, 1)
             showAll()
             for (q in 0 until store.players) (table.getChildAt(q) as TileView).refresh()
         }
         cells[i].minus.setOnClickListener {
-            count(p, i, -1)
+            game.count(p, i, -1)
             showAll()
             tile.refresh()
         }
@@ -249,30 +250,25 @@ private fun MainActivity.lookPage(p: Int, onName: () -> Unit, onColor: (Int) -> 
         strip.show(color)
         onColor(color)
     }
-    var swatchRow: LinearLayout? = null
-    for (i in Ui.PLAYER.indices) {
-        val color = Ui.PLAYER[i]
-        if (i % perRow == 0) {
-            swatchRow = clear(LinearLayout.HORIZONTAL)
-            form.addView(swatchRow, LinearLayout.LayoutParams(-2, -2))
+    for (indices in Ui.PLAYER.indices.chunked(perRow)) {
+        val swatchRow = clear(LinearLayout.HORIZONTAL)
+        form.addView(swatchRow, LinearLayout.LayoutParams(-2, -2))
+        for (i in indices) {
+            val color = Ui.PLAYER[i]
+            swatches[i].setColor(color)
+            swatches[i].setStroke(if (color == store.colors[p]) ring else 0, Ui.TEXT) // white ring = chosen
+            val swatch = View(this)
+            swatch.background = swatches[i]
+            swatch.setOnClickListener { pick(color) }
+            val lp = LinearLayout.LayoutParams(size, size)
+            lp.bottomMargin = gap
+            lp.rightMargin = gap
+            swatchRow.addView(swatch, lp)
         }
-        swatches[i].setColor(color)
-        swatches[i].setStroke(if (color == store.colors[p]) ring else 0, Ui.TEXT) // white ring = chosen
-        val swatch = View(this)
-        swatch.background = swatches[i]
-        swatch.setOnClickListener { pick(color) }
-        val lp = LinearLayout.LayoutParams(size, size)
-        lp.bottomMargin = gap
-        lp.rightMargin = gap
-        swatchRow!!.addView(swatch, lp)
     }
 
     playerPage.addView(section("custom"), spaced())
-    strip = object : HueStrip(this@lookPage) {
-        override fun onPick(color: Int) {
-            pick(color)
-        }
-    }
+    strip = HueStrip(this) { pick(it) }
     strip.show(store.colors[p])
     playerPage.addView(strip, LinearLayout.LayoutParams(-1, Ui.dp(56f))) // the page's full width
     return playerPage
@@ -305,11 +301,10 @@ private fun MainActivity.nameField(p: Int, onChange: () -> Unit): EditText {
 private fun MainActivity.displayName(p: Int): String = store.names[p] ?: "player ${p + 1}"
 
 /** Counter k (3 poison, 4 experience, 5 commander tax: steps of 2) moved by d steps. */
-private fun MainActivity.count(p: Int, k: Int, d: Int) {
-    val game = game!!
-    if (k == 3) game.changePoison(p, d)
-    else if (k == 4) game.changeExperience(p, d)
-    else game.changeTax(p, 2 * d)
+private fun GameState.count(p: Int, k: Int, d: Int) {
+    if (k == 3) changePoison(p, d)
+    else if (k == 4) changeExperience(p, d)
+    else changeTax(p, 2 * d)
 }
 
 private fun MainActivity.showTab(show: View, hide: View, on: TextView, off: TextView) {

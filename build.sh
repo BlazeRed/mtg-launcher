@@ -31,9 +31,8 @@ rm -rf "$OUT" && mkdir -p "$OUT/classes" "$OUT/test"
     $(find src -name '*.kt')
 
 # Rules self-check on the plain JVM: stops the build if a game rule breaks.
-javac -nowarn -source 8 -target 8 -cp "$OUT/classes:$STDLIB" -d "$OUT/test" test/GameStateCheck.java 2>&1 \
-    | grep -v 'bootstrap classpath' || true
-java -cp "$OUT/test:$OUT/classes:$STDLIB" GameStateCheck
+"$KOTLIN_HOME/bin/kotlinc" -jvm-target 1.8 -classpath "$OUT/classes" -d "$OUT/test" test/GameStateCheck.kt
+java -cp "$OUT/test:$OUT/classes:$STDLIB" GameStateCheckKt
 
 # R8 shrinks, no obfuscation (readable stack traces). Keep rules for manifest classes: aapt2.
 echo '-dontobfuscate' > "$OUT/r8.pro"

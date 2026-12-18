@@ -12,7 +12,7 @@ import android.view.View
  * drag to pick. Every tile is as lively as the presets in Ui.PLAYER and dark enough for white text
  * at 3:1.
  */
-abstract class HueStrip(ctx: Context) : View(ctx) {
+class HueStrip(ctx: Context, private val onPick: (Int) -> Unit) : View(ctx) {
 
     private val fill = Paint()
     private val ring = Paint()
@@ -23,9 +23,6 @@ abstract class HueStrip(ctx: Context) : View(ctx) {
         ring.style = Paint.Style.STROKE
         ring.strokeWidth = Ui.dp(4f).toFloat() // same ring as the chosen swatch
     }
-
-    /** Called when the user picks a step. */
-    abstract fun onPick(color: Int)
 
     /** Rings the step with this color, if any (none for a preset). */
     fun show(color: Int) {

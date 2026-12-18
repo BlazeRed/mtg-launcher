@@ -27,7 +27,6 @@ object Ui {
      * little): white text on each is at least 3:1 (large text). The first 6 are the seats' defaults.
      * Never the mascot's hat lavender.
      */
-    @JvmField
     val PLAYER = intArrayOf(
         0xFFD45060.toInt(), // red
         0xFF3368A0.toInt(), // blue
@@ -55,10 +54,10 @@ object Ui {
     const val MASCOT_STAR = 0xFFF2E6C2.toInt()
 
     // ---- Type (Roboto, the system font) ----
-    @JvmField val THIN: Typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL)
-    @JvmField val LIGHT: Typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
-    @JvmField val REGULAR: Typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-    @JvmField val MEDIUM: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    val THIN: Typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL)
+    val LIGHT: Typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+    val REGULAR: Typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+    val MEDIUM: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
 
     const val TITLE = 64f          // Light: popup titles
     const val PIVOT = 48f          // Light: tab headers (active TEXT, others TEXT_DIM)
@@ -85,7 +84,6 @@ object Ui {
      * shrinks by the same factor so the popups still fit. Never grows; floor 0.5 keeps touch
      * targets usable. Real size (bars included), so the tablet stays at exactly 1.
      */
-    @JvmStatic
     fun init(a: Activity) {
         val m = DisplayMetrics()
         a.windowManager.defaultDisplay.getRealMetrics(m)
@@ -95,6 +93,5 @@ object Ui {
         density = m.density * scale
     }
 
-    @JvmStatic
     fun dp(v: Float): Int = Math.round(v * density)
 }

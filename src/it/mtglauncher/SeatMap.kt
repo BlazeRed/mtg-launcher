@@ -14,7 +14,7 @@ class SeatMap(
     private val game: GameState,
     private val me: Int,
     rotation: Int,
-    seats: Array<FloatArray>,
+    seats: Array<Seat>,
     private val colors: IntArray,
     private val names: Array<String?>,
     private val controls: Boolean,
@@ -62,8 +62,8 @@ class SeatMap(
         for (p in rects.indices) {
             val s = seen[p]
             val r = rects[p]
-            r.set(bounds.left + s[Seats.X] * w + gap, bounds.top + s[Seats.Y] * h + gap,
-                bounds.left + (s[Seats.X] + s[Seats.W]) * w - gap, bounds.top + (s[Seats.Y] + s[Seats.H]) * h - gap)
+            r.set(bounds.left + s.x * w + gap, bounds.top + s.y * h + gap,
+                bounds.left + (s.x + s.w) * w - gap, bounds.top + (s.y + s.h) * h - gap)
             smallest = minOf(smallest, minOf(r.width(), r.height()))
             val b = minOf(r.width() * 0.3f, r.height() * 0.8f) // square button side
             val pad = b * 0.1f
@@ -107,10 +107,10 @@ class SeatMap(
         }
     }
 
-    /** Seat under the point (mine included), or -1 in the gaps. */
-    fun seatAt(x: Float, y: Float): Int {
+    /** Seat under the point (mine included), or null in the gaps. */
+    fun seatAt(x: Float, y: Float): Int? {
         for (p in rects.indices) if (rects[p].contains(x, y)) return p
-        return -1
+        return null
     }
 
     /** Like the tile: left half of the seat -1, right half +1 (no need to hit the "−"/"+"). */

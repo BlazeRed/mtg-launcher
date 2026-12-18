@@ -1,22 +1,22 @@
 package it.mtglauncher
 
 /** Game rules only, no Android imports, so it can be checked on the plain JVM (test/GameStateCheck). */
-class GameState(@JvmField val players: Int, startingLife: Int) {
+class GameState(val players: Int, startingLife: Int) {
 
-    @JvmField val life = IntArray(players) { startingLife }
-    @JvmField val poison = IntArray(players)
+    val life = IntArray(players) { startingLife }
+    val poison = IntArray(players)
     /** commander[target][source]: damage dealt to target by source's commander. */
-    @JvmField val commander = Array(players) { IntArray(players) }
-    @JvmField val killed = BooleanArray(players)
+    val commander = Array(players) { IntArray(players) }
+    val killed = BooleanArray(players)
     /** Experience counters: no loss rule, never below 0. */
-    @JvmField val experience = IntArray(players)
+    val experience = IntArray(players)
     /** Commander tax (extra mana to cast the commander), never below 0. */
-    @JvmField val tax = IntArray(players)
+    val tax = IntArray(players)
     /** City's blessing (ascend): once on, per player. */
-    @JvmField val ascended = BooleanArray(players)
-    /** Monarch and initiative: one holder at a time, -1 = nobody. Taking one moves it. */
-    @JvmField var monarch = -1
-    @JvmField var initiative = -1
+    val ascended = BooleanArray(players)
+    /** Monarch and initiative: one holder at a time, null = nobody. Taking one moves it. */
+    var monarch: Int? = null
+    var initiative: Int? = null
 
     fun changeLife(p: Int, delta: Int) {
         life[p] += delta
@@ -43,12 +43,12 @@ class GameState(@JvmField val players: Int, startingLife: Int) {
 
     /** p takes the monarch from whoever has it; if p already has it, nobody does. */
     fun toggleMonarch(p: Int) {
-        monarch = if (monarch == p) -1 else p
+        monarch = if (monarch == p) null else p
     }
 
     /** Same as the monarch: one holder, moves on take. */
     fun toggleInitiative(p: Int) {
-        initiative = if (initiative == p) -1 else p
+        initiative = if (initiative == p) null else p
     }
 
     fun toggleAscended(p: Int) {
@@ -68,7 +68,7 @@ class GameState(@JvmField val players: Int, startingLife: Int) {
                 .append(' ').append(if (ascended[p]) 1 else 0)
             for (s in 0 until players) b.append(' ').append(commander[p][s])
         }
-        return b.append(' ').append(monarch).append(' ').append(initiative).toString()
+        return b.append(' ').append(monarch ?: -1).append(' ').append(initiative ?: -1).toString()
     }
 
     fun isOut(p: Int): Boolean =
@@ -79,7 +79,6 @@ class GameState(@JvmField val players: Int, startingLife: Int) {
         const val COMMANDER_LOSS = 21
 
         /** Throws on a broken string: the caller falls back to a new game. */
-        @JvmStatic
         fun load(s: String): GameState {
             val scanner = java.util.Scanner(s)
             val g = GameState(scanner.nextInt(), 0)
@@ -92,8 +91,8 @@ class GameState(@JvmField val players: Int, startingLife: Int) {
                 g.ascended[p] = scanner.nextInt() == 1
                 for (q in 0 until g.players) g.commander[p][q] = scanner.nextInt()
             }
-            g.monarch = scanner.nextInt()
-            g.initiative = scanner.nextInt()
+            g.monarch = scanner.nextInt().takeIf { it >= 0 } // saved as -1 = nobody
+            g.initiative = scanner.nextInt().takeIf { it >= 0 }
             return g
         }
     }

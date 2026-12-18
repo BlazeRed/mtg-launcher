@@ -57,13 +57,13 @@ running in kiosk mode (the app is the launcher/Home).
 ## Current state
 Installed on the tablet and set as Home. Setup screen (2-6 players, life 20/30/40) → table of
 `TileView`s (custom View, canvas rotated 0/90/180/270 toward each seat, tap right/left half in the
-player's own frame = +1/-1). Rules in plain-Java `GameState`, checked at build time.
+player's own frame = +1/-1). Rules in plain-Kotlin `GameState`, checked at build time.
 Round menu button where the tiles meet: new game, restart, high roll, coin/dice, Android
 Settings and exit to any other launcher (long press), reset all (confirm dialog). Player screen
 per tile: commander damage map, poison, extra counters, kill (game tab only), name, color
 (18 presets + custom hue strip).
-Full screen (immersive sticky). Metro-inspired look: every color/size from `Ui.java` (tokens),
-icons from `Icons.java`, mascot "arcanoide" from `Mascot.java`; rules in `docs/DESIGN.md`.
+Full screen (immersive sticky). Metro-inspired look: every color/size from `Ui.kt` (tokens),
+icons from `Icons.kt`, mascot "arcanoide" from `Mascot.kt`; rules in `docs/DESIGN.md`.
 Game, seat names/colors and setup choices saved to `SharedPreferences` (restored after a kill).
 `./tablet-setup.sh` applies the kiosk settings via adb (screen on while plugged, rotation
 locked landscape, no heads-up notifications).
@@ -83,7 +83,7 @@ Task plan and progress: `docs/TASKS.md` (M0–M6 done, release 1.0.0).
   R8 --min-api 23, shrink without obfuscation → zipalign → apksigner with `debug.keystore` generated on first build).
 - `./build.sh install` → build + `adb install -r`. If it hangs on the tablet: `adb push` the APK
   to `/data/local/tmp` and `adb shell pm install -r` it.
-- UI built entirely in code (Java, moving to Kotlin: `docs/KOTLIN.md`; no XML layouts, no AndroidX,
+- UI built entirely in code (Kotlin; no XML layouts, no AndroidX,
   only library `kotlin-stdlib`). Only resource: the
   launcher icon PNGs in `res/mipmap-*`, rendered from `docs/mascot.svg`.
 - After the first install: press Home on the tablet and pick "MTG Launcher" → "Always".

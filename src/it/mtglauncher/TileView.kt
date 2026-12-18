@@ -16,14 +16,14 @@ import android.view.View
  */
 class TileView(
     ctx: Context,
-    private val game: GameState,
+    val game: GameState,
     private val player: Int,
-    private val seats: Array<FloatArray>,
+    private val seats: Array<Seat>,
     private val colors: IntArray,     // every player's color (shared, changed from the player screen)
     private val names: Array<String?>, // every player's name, null = none (shared)
 ) : View(ctx) {
 
-    private val seatRotation = seats[player][Seats.ROT].toInt()
+    private val seatRotation = seats[player].rotation
     private var map: SeatMap? = null // mini map: commander damage taken, per seat
     private val life = Paint(Paint.ANTI_ALIAS_FLAG)
     private val delta = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -31,11 +31,11 @@ class TileView(
     private val name = Paint(Paint.ANTI_ALIAS_FLAG)
     private val hint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val border = Paint()
-    private var iconStroke: Paint? = null
-    private var flagStroke: Paint? = null
-    private var flag: Path? = null                // starter flag, already at its place
-    private val markerIcons = arrayOfNulls<Path>(6) // at (0,0), MARKER size; translated in onDraw
-    private val markerPath = arrayOfNulls<Path>(6)  // markers shown now, in order
+    private lateinit var iconStroke: Paint        // these three are set in onSizeChanged, before any draw
+    private lateinit var flagStroke: Paint
+    private lateinit var flag: Path               // starter flag, already at its place
+    private val markerIcons = Array(6) { Path() }   // at (0,0), MARKER size; translated in onDraw
+    private val markerKind = IntArray(6)            // markers shown now, in order
     private val markerText = arrayOfNulls<String>(6)
     private val markerX = FloatArray(6)
     private var markers = 0
@@ -53,7 +53,7 @@ class TileView(
     private var deltaSum = 0              // sum of recent changes, shown until DELTA_CLEAR_MS without taps
     private var deltaText: String? = null // null = hidden
     private var starter = false           // high roll winner: crown + white border until the first life change
-    private var pressStep = 0             // +1 right / -1 left half, 0 = middle band (keypad), ON_MAP
+    private var press = Press.KEYPAD      // where the finger went down
     private var handled = false           // long press fired: UP adds nothing
 
     private val clearDelta = Runnable {
@@ -64,7 +64,7 @@ class TileView(
     private val repeat = object : Runnable {
         override fun run() {
             handled = true
-            applyLife(pressStep * 10)
+            applyLife(press.step * 10)
             postDelayed(this, LONG_PRESS_MS.toLong())
         }
     }
@@ -145,12 +145,12 @@ class TileView(
         for (i in 0 until markers) {
             c.save()
             c.translate(markerX[i], margin) // translate only: scaling a path blurs it
-            c.drawPath(markerPath[i]!!, iconStroke!!)
+            c.drawPath(markerIcons[markerKind[i]], iconStroke)
             c.restore()
             val t = markerText[i]
             if (t != null) c.drawText(t, markerX[i] + markerSize * 1.15f, textY, counters)
         }
-        if (starter) c.drawPath(flag!!, flagStroke!!)
+        if (starter) c.drawPath(flag, flagStroke)
         nameText?.let { c.drawText(it, margin, lh - margin - name.descent(), name) }
         map?.draw(c)
         c.restore()
@@ -207,7 +207,7 @@ class TileView(
         nameText = names[player] ?: "player ${player + 1}"
         fitTexts() // before marker(): it measures with the counters paint
         markers = 0
-        if (markerIcons[0] != null) {
+        if (markerSize > 0) { // sized
             var x = margin
             if (game.monarch == player) x = marker(0, null, x)
             if (game.initiative == player) x = marker(1, null, x)
@@ -222,7 +222,7 @@ class TileView(
 
     /** Adds marker k at x (icon, then its number if any); returns where the next one starts. */
     private fun marker(k: Int, text: String?, x: Float): Float {
-        markerPath[markers] = markerIcons[k]
+        markerKind[markers] = k
         markerText[markers] = text
         markerX[markers++] = x
         var next = x + markerSize * 1.15f
@@ -252,18 +252,20 @@ class TileView(
             MotionEvent.ACTION_DOWN -> {
                 toLocal(e.x, e.y)
                 val lw = localWidth()
-                pressStep = if (map?.bounds()?.contains(localX, localY) == true) ON_MAP
-                else if (Math.abs(localX - lw / 2f) < lw * 0.1f) 0
-                else if (localX > lw / 2f) 1 else -1
+                press = if (map?.bounds()?.contains(localX, localY) == true) Press.MAP
+                else if (Math.abs(localX - lw / 2f) < lw * 0.1f) Press.KEYPAD
+                else if (localX > lw / 2f) Press.PLUS else Press.MINUS
                 handled = false
-                if (pressStep == 1 || pressStep == -1) postDelayed(repeat, LONG_PRESS_MS.toLong())
+                if (press.step != 0) postDelayed(repeat, LONG_PRESS_MS.toLong())
             }
             MotionEvent.ACTION_UP -> {
                 removeCallbacks(repeat)
                 if (!handled) {
-                    if (pressStep == ON_MAP) (context as MainActivity).showPlayer(this)
-                    else if (pressStep == 0) (context as MainActivity).showKeypad(this)
-                    else applyLife(pressStep)
+                    when (press) {
+                        Press.MAP -> (context as MainActivity).showPlayer(this)
+                        Press.KEYPAD -> (context as MainActivity).showKeypad(this)
+                        Press.MINUS, Press.PLUS -> applyLife(press.step)
+                    }
                 }
             }
             MotionEvent.ACTION_CANCEL -> removeCallbacks(repeat)
@@ -271,10 +273,12 @@ class TileView(
         return true
     }
 
+    /** Right half +1, left half -1, middle band keypad, mini map player screen. */
+    private enum class Press(val step: Int) { MINUS(-1), PLUS(1), KEYPAD(0), MAP(0) }
+
     companion object {
         const val LONG_PRESS_MS = 500
         private const val DELTA_CLEAR_MS = 2000
-        private const val ON_MAP = 2
 
         private fun fit(p: Paint, s: String?, size: Float, max: Float) {
             p.textSize = size

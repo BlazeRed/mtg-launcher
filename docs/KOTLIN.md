@@ -100,13 +100,13 @@ Order, smallest risk first. Each one is its own commit and passes the gate:
 
 *Test:* gate + the checklist lines of the screen that moved.
 
-### K10 — Idioms and cleanup
+### K10 — Idioms and cleanup — done
 
 - `Seats` arrays → `data class Seat`; `-1` / int flags → nullable or `enum` where clearer.
 - Null safety: remove `!!` left by the conversion.
 - `GameStateCheck` → Kotlin.
 - Update `CLAUDE.md`, `README.md` (toolchain) and `docs/DESIGN.md` if needed; `versionName` /
-  `versionCode`.
+  `versionCode` (not done yet: the version bump comes later).
 
 *Test:* gate + full checklist on the tablet, popup layout on a phone, update install from the
 released 1.0.1 with a game in progress.

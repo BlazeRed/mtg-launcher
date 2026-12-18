@@ -19,41 +19,40 @@ import kotlin.math.sin
  */
 object Icons {
 
-    @JvmField val CROWN: Path = poly(true, 4f, 18f, 3f, 7f, 8f, 11f, 12f, 4f, 16f, 11f, 21f, 7f, 20f, 18f)
-    @JvmField val PLUS: Path = lines(12f, 5f, 12f, 19f, 5f, 12f, 19f, 12f)
-    @JvmField val CLOSE: Path = lines(6f, 6f, 18f, 18f, 18f, 6f, 6f, 18f)
-    @JvmField val RESTART: Path = restart()
-    @JvmField val COIN: Path = circles(12f, 12f, 9f, 12f, 12f, 5.5f)
-    @JvmField val D4: Path = poly(true, 12f, 3f, 21f, 20f, 3f, 20f)
-    @JvmField val D6: Path = d6()
-    @JvmField val D8: Path = add(poly(true, 12f, 2f, 21f, 12f, 12f, 22f, 3f, 12f), lines(3f, 12f, 21f, 12f))
-    @JvmField val D10: Path = add(add(poly(true, 12f, 2f, 21f, 10f, 12f, 22f, 3f, 10f), poly(false, 3f, 10f, 12f, 14f, 21f, 10f)),
+    val CROWN: Path = poly(true, 4f, 18f, 3f, 7f, 8f, 11f, 12f, 4f, 16f, 11f, 21f, 7f, 20f, 18f)
+    val PLUS: Path = lines(12f, 5f, 12f, 19f, 5f, 12f, 19f, 12f)
+    val CLOSE: Path = lines(6f, 6f, 18f, 18f, 18f, 6f, 6f, 18f)
+    val RESTART: Path = restart()
+    val COIN: Path = circles(12f, 12f, 9f, 12f, 12f, 5.5f)
+    val D4: Path = poly(true, 12f, 3f, 21f, 20f, 3f, 20f)
+    val D6: Path = d6()
+    val D8: Path = add(poly(true, 12f, 2f, 21f, 12f, 12f, 22f, 3f, 12f), lines(3f, 12f, 21f, 12f))
+    val D10: Path = add(add(poly(true, 12f, 2f, 21f, 10f, 12f, 22f, 3f, 10f), poly(false, 3f, 10f, 12f, 14f, 21f, 10f)),
         lines(12f, 14f, 12f, 22f))
-    @JvmField val D12: Path = add(poly(true, 12f, 2f, 21.5f, 9f, 18f, 20f, 6f, 20f, 2.5f, 9f),
+    val D12: Path = add(poly(true, 12f, 2f, 21.5f, 9f, 18f, 20f, 6f, 20f, 2.5f, 9f),
         poly(true, 12f, 6.5f, 17f, 10.1f, 15.1f, 16f, 8.9f, 16f, 7f, 10.1f))
-    @JvmField val D20: Path = add(poly(true, 12f, 2f, 21f, 7f, 21f, 17f, 12f, 22f, 3f, 17f, 3f, 7f), poly(true, 12f, 7f, 17f, 15f, 7f, 15f))
-    @JvmField val COG: Path = cog()
-    @JvmField val EXIT: Path = add(add(poly(false, 14f, 4f, 20f, 4f, 20f, 20f, 14f, 20f), poly(false, 10f, 8f, 6f, 12f, 10f, 16f)),
+    val D20: Path = add(poly(true, 12f, 2f, 21f, 7f, 21f, 17f, 12f, 22f, 3f, 17f, 3f, 7f), poly(true, 12f, 7f, 17f, 15f, 7f, 15f))
+    val COG: Path = cog()
+    val EXIT: Path = add(add(poly(false, 14f, 4f, 20f, 4f, 20f, 20f, 14f, 20f), poly(false, 10f, 8f, 6f, 12f, 10f, 16f)),
         lines(6f, 12f, 16f, 12f))
     /** Poison: a circle cut by a vertical line (Phyrexian-like). */
-    @JvmField val POISON: Path = add(circles(12f, 12f, 6f), lines(12f, 2f, 12f, 22f))
-    @JvmField val FLAG: Path = add(lines(6f, 21f, 6f, 3f), poly(true, 6f, 4f, 18f, 4f, 15f, 8f, 18f, 12f, 6f, 12f))
-    @JvmField val DOOR: Path = door()
-    @JvmField val CITY: Path = poly(false, 2f, 21f, 3f, 21f, 3f, 11f, 7f, 11f, 7f, 6f, 11f, 6f, 11f, 13f, 14f, 13f, 14f, 3f, 18f, 3f,
+    val POISON: Path = add(circles(12f, 12f, 6f), lines(12f, 2f, 12f, 22f))
+    val FLAG: Path = add(lines(6f, 21f, 6f, 3f), poly(true, 6f, 4f, 18f, 4f, 15f, 8f, 18f, 12f, 6f, 12f))
+    val DOOR: Path = door()
+    val CITY: Path = poly(false, 2f, 21f, 3f, 21f, 3f, 11f, 7f, 11f, 7f, 6f, 11f, 6f, 11f, 13f, 14f, 13f, 14f, 3f, 18f, 3f,
         18f, 9f, 21f, 9f, 21f, 21f, 22f, 21f)
     /** Experience: three rank chevrons. */
-    @JvmField val EXP: Path = add(add(poly(false, 6f, 10f, 12f, 5f, 18f, 10f), poly(false, 6f, 15f, 12f, 10f, 18f, 15f)),
+    val EXP: Path = add(add(poly(false, 6f, 10f, 12f, 5f, 18f, 10f), poly(false, 6f, 15f, 12f, 10f, 18f, 15f)),
         poly(false, 6f, 20f, 12f, 15f, 18f, 20f))
     /** Commander tax: a tower. */
-    @JvmField val TAX: Path = add(poly(true, 6f, 21f, 6f, 9f, 4f, 9f, 4f, 4f, 7f, 4f, 7f, 6f, 10.5f, 6f, 10.5f, 4f, 13.5f, 4f,
+    val TAX: Path = add(poly(true, 6f, 21f, 6f, 9f, 4f, 9f, 4f, 4f, 7f, 4f, 7f, 6f, 10.5f, 6f, 10.5f, 4f, 13.5f, 4f,
         13.5f, 6f, 17f, 6f, 17f, 4f, 20f, 4f, 20f, 9f, 18f, 9f, 18f, 21f), lines(10f, 21f, 10f, 16f, 10f, 16f, 14f, 16f, 14f, 16f, 14f, 21f))
-    @JvmField val SKULL: Path = skull()
+    val SKULL: Path = skull()
     /** Reset all: a bin (lid, handle, can, two ribs). */
-    @JvmField val BIN: Path = add(add(lines(4f, 7f, 20f, 7f, 10f, 11f, 10f, 16f, 14f, 11f, 14f, 16f), poly(false, 9f, 7f, 9f, 4f, 15f, 4f, 15f, 7f)),
+    val BIN: Path = add(add(lines(4f, 7f, 20f, 7f, 10f, 11f, 10f, 16f, 14f, 11f, 14f, 16f), poly(false, 9f, 7f, 9f, 4f, 15f, 4f, 15f, 7f)),
         poly(false, 6f, 7f, 7f, 20f, 17f, 20f, 18f, 7f))
 
     /** A copy of the icon at size px, its top-left corner at (left, top). Allocates: not in onDraw. */
-    @JvmStatic
     fun scaled(icon: Path, left: Float, top: Float, size: Float): Path {
         val m = Matrix()
         m.setScale(size / 24f, size / 24f)
@@ -64,7 +63,6 @@ object Icons {
     }
 
     /** Stroke paint for icons drawn at size px. */
-    @JvmStatic
     fun stroke(color: Int, size: Float): Paint {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.style = Paint.Style.STROKE
@@ -76,7 +74,6 @@ object Icons {
     }
 
     /** Icon as a Drawable for widgets (e.g. TextView compound drawable); ring = circle around it. */
-    @JvmStatic
     fun drawable(icon: Path, sizePx: Int, ring: Boolean): Drawable = object : Drawable() {
         val stroke = Icons.stroke(Ui.TEXT, if (ring) sizePx * 0.47f else sizePx.toFloat())
         var path: Path? = null
