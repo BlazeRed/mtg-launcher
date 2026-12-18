@@ -72,7 +72,7 @@ and loss rules.
 
 *Test:* gate. Checklist: commander damage on the mini map and on the player screen, 5-6 players.
 
-### K7 — `TileView`
+### K7 — `TileView` — done
 
 - No new allocations in `onDraw` (no lambdas, ranges or collection chains there).
 
