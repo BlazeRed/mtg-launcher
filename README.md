@@ -24,10 +24,23 @@ Meet **gamadōshi**, the Android robot under a wizard hat: app icon and mascot.
 
 ## Design
 
-Flat, square and type-first, inspired by Microsoft's **Metro** design language (the Windows Phone
-look): [JetBrains Mono](https://www.jetbrains.com/lp/mono/) ([OFL](assets/fonts/OFL.txt)),
-lowercase labels, hard block shadows on the selected button only, line icons.
-Player colors come from [Color Hunt](https://colorhunt.co)'s most liked palettes. Rules and tokens:
+Wizādo has its own look, **Metro block**, built for this app. It starts from Microsoft's Metro
+(flat, type-first, the Windows Phone look) and makes it squared and monospace:
+
+- **Blocks only**: no gradients, rounded corners or circles. One shadow, a hard block under the
+  selected button.
+- **Monospace type**, lowercase labels, `//` before section headers.
+- **Hand-drawn line icons** on a 24-unit grid, square caps and miter joins. No emoji, no image
+  files.
+- **gamadōshi**, the mascot, is the only filled, colored figure.
+- **Made for the table**: every tile faces its player, life is centered and readable from across
+  the table, no animations (old tablet).
+
+**Make it yours**: each player picks a name and a color, from 18 presets or a custom hue,
+darkened as needed so white text stays readable.
+
+The whole system lives in code, with no XML themes: colors, type and spacing are tokens in
+[`Ui.kt`](src/it/wizado/Ui.kt), icons in [`Icons.kt`](src/it/wizado/Icons.kt). Full rules:
 [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## What it does
