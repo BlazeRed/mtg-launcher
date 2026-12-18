@@ -60,7 +60,7 @@ Branch: `feature/kotlin`. Goal: same app, written in Kotlin, with `MainActivity`
 *Test:* gate, `GameStateCheck.java` unchanged (including the old save string). Checklist: counters
 and loss rules.
 
-### K4 — Leaf UI files: `Ui`, `Icons`
+### K4 — Leaf UI files: `Ui`, `Icons` — done
 
 *Test:* gate. Screenshots identical.
 
