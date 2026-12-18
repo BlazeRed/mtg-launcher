@@ -36,10 +36,11 @@ class MainActivity : Activity() {
 
     internal lateinit var table: FrameLayout // tiles (child p = player p), menu button, popups on top
         private set
-    private var game: GameState? = null
+    internal var game: GameState? = null
     private lateinit var seats: Array<FloatArray>
     private val random = Random()
-    private lateinit var store: Store
+    internal lateinit var store: Store
+        private set
     private val saver = Runnable { store.save(game) }
 
     override fun onCreate(state: Bundle?) {
@@ -90,57 +91,10 @@ class MainActivity : Activity() {
     // ponytail: Home key returns here since we are the launcher; Back does nothing on purpose.
     override fun onBackPressed() { }
 
-    // ---- Setup (not a hot path: plain widgets are fine here) ----
-
-    private fun showSetup() {
-        game = null // a kill while here comes back to setup, not to the old game
-        val root = linear(LinearLayout.VERTICAL)
-        root.gravity = Gravity.CENTER_VERTICAL
-        val pad = Ui.dp(Ui.PAGE) * 2
-        root.setPadding(pad, 0, pad, 0)
-        root.addView(text("new game", Ui.TITLE, Ui.LIGHT, Ui.TEXT))
-        root.addView(section("players"), spaced())
-        root.addView(choices(intArrayOf(2, 3, 4, 5, 6), true))
-        root.addView(section("starting life"), spaced())
-        root.addView(choices(intArrayOf(20, 30, 40), false))
-        val start = tileButton("start", true)
-        start.setOnClickListener { showTable() }
-        val lp = LinearLayout.LayoutParams(Ui.dp(280f), Ui.dp(64f))
-        lp.topMargin = Ui.dp(Ui.PAGE)
-        root.addView(start, lp)
-        val screen = FrameLayout(this)
-        screen.addView(root, FrameLayout.LayoutParams(-1, -1))
-        // The full mascot peeks in from the right edge, leaning toward the choices.
-        val mascot = Mascot(this, true)
-        val mh = Ui.dp(560f)
-        val mw = mh * 40 / 67 // FULL_BOX aspect
-        mascot.pivotX = mw / 2f
-        mascot.pivotY = mh.toFloat()
-        mascot.rotation = -14f
-        mascot.translationX = mw * 0.35f
-        screen.addView(mascot, FrameLayout.LayoutParams(mw, mh, Gravity.BOTTOM or Gravity.RIGHT))
-        setContentView(screen)
-    }
-
-    private fun choices(values: IntArray, isPlayers: Boolean): LinearLayout {
-        val row = linear(LinearLayout.HORIZONTAL)
-        for (value in values) {
-            val b = tileButton(value.toString(), value == (if (isPlayers) store.players else store.startingLife))
-            b.setOnClickListener { v ->
-                if (isPlayers) store.players = value else store.startingLife = value
-                for (i in 0 until row.childCount) select(row.getChildAt(i) as TextView, row.getChildAt(i) === v)
-            }
-            val lp = LinearLayout.LayoutParams(Ui.dp(96f), Ui.dp(96f))
-            lp.rightMargin = Ui.dp(8f)
-            row.addView(b, lp)
-        }
-        return row
-    }
-
     // ---- Table ----
 
     /** One tile per seat (see Seats), placed by SeatLayout, plus the menu button where they meet. */
-    private fun showTable() {
+    internal fun showTable() {
         showTable(GameState(store.players, store.startingLife))
         highRoll() // every new game and restart starts by picking who goes first
     }
