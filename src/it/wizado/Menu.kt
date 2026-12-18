@@ -1,4 +1,4 @@
-package it.mtglauncher
+package it.wizado
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -142,13 +142,13 @@ private fun MainActivity.menuHeader(overlay: View): LinearLayout {
     left.gravity = Gravity.CENTER_VERTICAL
     header.addView(left, LinearLayout.LayoutParams(0, -2, 3f))
     left.addView(text("menu", Ui.TITLE, Ui.REGULAR, Ui.TEXT), LinearLayout.LayoutParams(0, -2, 1f))
-    left.addView(Mascot(this, false), LinearLayout.LayoutParams(Ui.dp(72f), Ui.dp(72f)))
+    left.addView(Mascot(this), LinearLayout.LayoutParams(Ui.dp(72f), Ui.dp(72f)))
     val sign = clear(LinearLayout.VERTICAL)
     val gl = LinearLayout.LayoutParams(-2, -2)
     gl.leftMargin = Ui.dp(16f)
     left.addView(sign, gl)
     sign.addView(text(Mascot.NAME, Ui.BODY, Ui.REGULAR, Ui.TEXT))
-    sign.addView(text("mtg launcher", Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM))
+    sign.addView(text("wizādo", Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM))
     sign.addView(text("v" + versionName(), Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM))
 
     header.addView(View(this), LinearLayout.LayoutParams(Ui.dp(2 * DIVIDER_MARGIN + Ui.STROKE), 0))

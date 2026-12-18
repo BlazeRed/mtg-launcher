@@ -35,4 +35,4 @@ What `test/shots.py` cannot see. Run the lines named by the step in `docs/KOTLIN
 - [ ] After a reboot the app is the Home screen.
 - [ ] The screen stays on.
 - [ ] Without a name a player is `P1`…`P6`; a saved name survives an app update.
-- [ ] Game, names, colors and setup choices survive `adb shell am force-stop it.mtglauncher`.
+- [ ] Game, names, colors and setup choices survive `adb shell am force-stop it.wizado`.

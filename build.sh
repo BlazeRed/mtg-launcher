@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build a signed debug APK without Gradle: aapt2 -> kotlinc -> R8 -> zipalign -> apksigner.
-# Usage: ./build.sh            build build/mtg-launcher-<versionName>.apk
+# Usage: ./build.sh            build build/wizado-<versionName>.apk
 #        ./build.sh install    build and install on the connected device (adb)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -16,7 +16,7 @@ grep -qE "^$KOTLIN_VERSION(-|\$)" "$KOTLIN_HOME/build.txt" 2>/dev/null \
     || { echo "need kotlinc $KOTLIN_VERSION in $KOTLIN_HOME (set KOTLIN_HOME)"; exit 1; }
 OUT=build
 VERSION=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
-APK="$OUT/mtg-launcher-$VERSION.apk"
+APK="$OUT/wizado-$VERSION.apk"
 
 rm -rf "$OUT" && mkdir -p "$OUT/classes" "$OUT/test"
 
@@ -46,7 +46,7 @@ java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 23 --lib "
 
 [ -f debug.keystore ] || keytool -genkeypair -keystore debug.keystore -storepass android \
     -keypass android -alias debug -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=MTG Launcher Debug" >/dev/null 2>&1
+    -dname "CN=Wizado Debug" >/dev/null 2>&1
 "$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android \
     --out "$APK" "$OUT/aligned.apk"
 

@@ -20,10 +20,10 @@ Mockups (canvas, private to the owner): https://claude.ai/artifact/8tXPoEZmy3K2e
   (`HueStrip`), each darkened in code until white text reaches 3:1.
 - Icons: white lines on a 24-unit grid, stroke `ICON_STROKE`, square caps and miter joins. No emoji,
   no image files.
-- Mascot "arcanoide" (`Mascot.kt`): Android robot under a wizard hat, the only filled, colored
-  figure. Head only = launcher icon (`docs/mascot.svg` → `res/mipmap-*`); full body on screens:
-  peeking from the right edge in setup, in the player's color on the player tab (no name: the name
-  goes only with the head, in the menu's title row). The tile mini map sits on black like the table.
+- Mascot "gamadōshi" (`Mascot.kt`): Android robot head under a wizard hat, the only filled, colored
+  figure. Head only, everywhere: launcher icon (`docs/mascot.svg` → `res/mipmap-*`), right side of
+  setup, in the player's color on the player tab (no name: the name goes only in the menu's title
+  row). The tile mini map sits on black like the table.
 - Wallpaper: `docs/wallpaper.html` (source, render command inside) → `docs/wallpaper.png` (2048x1536),
   set by hand on the tablet (lock screen / fallback launcher).
 - Primary button: white fill, black text. Secondary: white outline. Selected: white fill (buttons

@@ -1,4 +1,4 @@
-package it.mtglauncher
+package it.wizado
 
 import android.content.Context
 import android.graphics.Canvas

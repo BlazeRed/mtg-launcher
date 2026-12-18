@@ -1,4 +1,4 @@
-package it.mtglauncher
+package it.wizado
 
 import android.view.Gravity
 import android.widget.FrameLayout
@@ -26,15 +26,10 @@ internal fun MainActivity.showSetup() {
     root.addView(start, lp)
     val screen = FrameLayout(this)
     screen.addView(root, FrameLayout.LayoutParams(-1, -1))
-    // The full mascot peeks in from the right edge, leaning toward the choices.
-    val mascot = Mascot(this, true)
-    val mh = Ui.dp(560f)
-    val mw = mh * 40 / 67 // FULL_BOX aspect
-    mascot.pivotX = mw / 2f
-    mascot.pivotY = mh.toFloat()
-    mascot.rotation = -14f
-    mascot.translationX = mw * 0.35f
-    screen.addView(mascot, FrameLayout.LayoutParams(mw, mh, Gravity.BOTTOM or Gravity.RIGHT))
+    val side = Ui.dp(320f)
+    val at = FrameLayout.LayoutParams(side, side, Gravity.CENTER_VERTICAL or Gravity.RIGHT)
+    at.rightMargin = pad
+    screen.addView(Mascot(this), at)
     setContentView(screen)
 }
 

@@ -1,4 +1,4 @@
-package it.mtglauncher
+package it.wizado
 
 import android.content.Context
 import android.graphics.Canvas
@@ -236,7 +236,7 @@ private fun MainActivity.lookPage(p: Int, onName: () -> Unit, onColor: (Int) -> 
     playerPage.addView(look)
     val form = clear(LinearLayout.VERTICAL)
     look.addView(form)
-    val mascot = Mascot(this, true)
+    val mascot = Mascot(this)
     mascot.setBody(store.colors[p])
     val mal = weighted(true, 1f)
     mal.leftMargin = Ui.dp(Ui.PAGE)

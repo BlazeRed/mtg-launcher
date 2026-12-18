@@ -1,4 +1,4 @@
-package it.mtglauncher
+package it.wizado
 
 import android.content.Context
 import android.graphics.Canvas
@@ -9,12 +9,11 @@ import android.graphics.RectF
 import android.view.View
 
 /**
- * The mascot: the Android robot under a wizard hat, filled (the only colored figure of the UI).
- * Head only = the launcher icon (docs/mascot.svg); full = with body, arms and legs, for the screens.
- * 48-unit grid, drawn fit-centered: head in the 38-unit square at (5, 2.5), full in (4, 5)-(44, 72).
+ * The mascot: the Android robot's head under a wizard hat, filled (the only colored figure of the UI).
+ * Same shapes as the launcher icon (docs/mascot.svg), drawn fit-centered in a 38-unit square at (5, 2.5).
  * Paths are scaled once per size, never through canvas.scale (see Icons).
  */
-class Mascot(ctx: Context, private val full: Boolean) : View(ctx) {
+class Mascot(ctx: Context) : View(ctx) {
 
     private val body = fill(Ui.MASCOT)
     private val black = fill(Ui.GROUND)
@@ -32,13 +31,12 @@ class Mascot(ctx: Context, private val full: Boolean) : View(ctx) {
     }
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-        val box = if (full) FULL_BOX else HEAD_BOX
-        val s = minOf(w / box.width(), h / box.height())
+        val s = minOf(w / BOX.width(), h / BOX.height())
         val m = Matrix()
-        m.setTranslate(-box.left, -box.top)
+        m.setTranslate(-BOX.left, -BOX.top)
         m.postScale(s, s)
-        m.postTranslate((w - box.width() * s) / 2f, (h - box.height() * s) / 2f)
-        (if (full) FULL else HEAD).transform(m, head)
+        m.postTranslate((w - BOX.width() * s) / 2f, (h - BOX.height() * s) / 2f)
+        HEAD.transform(m, head)
         EYES.transform(m, eyes)
         HAT.transform(m, hatPath)
         STAR.transform(m, starPath)
@@ -52,12 +50,10 @@ class Mascot(ctx: Context, private val full: Boolean) : View(ctx) {
     }
 
     companion object {
-        const val NAME = "arcanoide"
+        const val NAME = "gamadōshi"
 
-        private val HEAD_BOX = RectF(5f, 2.5f, 43f, 40.5f)
-        private val FULL_BOX = RectF(4f, 5f, 44f, 72f)
-        private val HEAD = head(false)
-        private val FULL = head(true)
+        private val BOX = RectF(5f, 2.5f, 43f, 40.5f)
+        private val HEAD = head()
         private val EYES = eyes()
         private val HAT = hat()
         private val STAR = star()
@@ -68,15 +64,10 @@ class Mascot(ctx: Context, private val full: Boolean) : View(ctx) {
             return p
         }
 
-        /** Head; full adds body (round bottom corners), arms and legs. */
-        private fun head(full: Boolean): Path {
+        private fun head(): Path {
             val p = Path()
             p.arcTo(RectF(10f, 24f, 38f, 52f), 180f, 180f)
             p.close()
-            if (!full) return p
-            p.addRoundRect(RectF(10f, 40f, 38f, 64f), floatArrayOf(0f, 0f, 0f, 0f, 4f, 4f, 4f, 4f), Path.Direction.CW)
-            for (x in floatArrayOf(4f, 39.5f)) p.addRoundRect(RectF(x, 41f, x + 4.5f, 58f), 2.25f, 2.25f, Path.Direction.CW)
-            for (x in floatArrayOf(15f, 28f)) p.addRoundRect(RectF(x, 62f, x + 5, 72f), 2.5f, 2.5f, Path.Direction.CW)
             return p
         }
 

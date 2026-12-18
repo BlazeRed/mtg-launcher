@@ -1,4 +1,4 @@
-# MTG Launcher
+# Wizādo
 
 An offline life counter for Magic: The Gathering that turns an old Android tablet into a
 dedicated game-night device. The app replaces the home screen: turn on the tablet, lay it on
@@ -10,9 +10,9 @@ no network, no permissions, no ads.
 Free to use. Built mainly for a 4:3 landscape tablet (8", 2048x1536): on screens with other
 proportions, such as phones or 16:9 tablets, some layouts may look off.
 
-<img src="docs/mascot.svg" alt="Arcanoide, the app's mascot" width="96">
+<img src="docs/mascot.svg" alt="Gamadōshi, the app's mascot" width="96">
 
-Meet **arcanoide**, the Android robot under a wizard hat: app icon and mascot.
+Meet **gamadōshi**, the Android robot under a wizard hat: app icon and mascot.
 
 ## Screenshots
 
@@ -46,7 +46,7 @@ Player colors come from [Color Hunt](https://colorhunt.co)'s most liked palettes
 
 ## Download
 
-Get `mtg-launcher-<version>.apk` from the [latest release](https://github.com/BlazeRed/mtg-launcher/releases/latest),
+Get `wizado-<version>.apk` from the [latest release](https://github.com/BlazeRed/mtg-launcher/releases/latest),
 then follow "Install on another device" below. No need to build.
 
 ## Build
@@ -60,9 +60,9 @@ Gradle is not required.
 
 ## Install on another device
 
-`./build.sh` writes `build/mtg-launcher-<version>.apk`. Install it with `adb install -r`, or copy it to the
+`./build.sh` writes `build/wizado-<version>.apk`. Install it with `adb install -r`, or copy it to the
 device and open it (allow installs from unknown sources first). The first time you press Home,
-Android asks which launcher to use: pick MTG Launcher for kiosk mode, or your usual one to keep it
+Android asks which launcher to use: pick Wizādo for kiosk mode, or your usual one to keep it
 as a normal app.
 
 Updates must be signed with the same `debug.keystore` that `build.sh` created on first build:
@@ -70,7 +70,7 @@ keep a backup of it, or reinstall from scratch (saved names and colors are lost)
 
 ## Wallpaper
 
-<img src="docs/wallpaper.png" alt="Wallpaper: arcanoide peeking from the right, mtg launcher, FNM · game night" width="480">
+<img src="docs/wallpaper.png" alt="Wallpaper: gamadōshi, wizādo, FNM · game night" width="480">
 
 A matching wallpaper (2048x1536) for the lock screen and the fallback launcher:
 `docs/wallpaper.png`, rendered from `docs/wallpaper.html`. To set it, copy it to the device and

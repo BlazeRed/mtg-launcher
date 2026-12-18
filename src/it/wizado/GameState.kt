@@ -1,4 +1,4 @@
-package it.mtglauncher
+package it.wizado
 
 /** Game rules only, no Android imports, so it can be checked on the plain JVM (test/GameStateCheck). */
 class GameState(val players: Int, startingLife: Int) {

@@ -1,4 +1,4 @@
-package it.mtglauncher
+package it.wizado
 
 import android.graphics.Canvas
 import android.graphics.ColorFilter

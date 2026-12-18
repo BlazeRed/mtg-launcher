@@ -1,4 +1,4 @@
-package it.mtglauncher
+package it.wizado
 
 /**
  * Where each player sits on a landscape tablet lying flat. No Android imports (checked on the JVM).

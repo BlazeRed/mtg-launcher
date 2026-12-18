@@ -15,7 +15,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw
 
-APP = "it.mtglauncher"
+APP = "it.wizado"
 ROOT = Path(__file__).parent / "shots"
 PLAYERS_X = {2: 288, 3: 496, 4: 704, 5: 912, 6: 1120}  # setup buttons, y=644
 # x of a minus and a plus tap on seat 0 (bottom right), away from mini map and menu button, y=1000

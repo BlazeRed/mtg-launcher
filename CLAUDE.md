@@ -1,4 +1,4 @@
-# MTG Launcher
+# Wizādo
 
 Native life counter for Magic: The Gathering, built for an old tablet dedicated to game nights,
 running in kiosk mode (the app is the launcher/Home).
@@ -63,7 +63,7 @@ Settings and exit to any other launcher (long press), reset all (confirm dialog)
 per tile: commander damage map, poison, extra counters, kill (game tab only), name, color
 (18 presets + custom hue strip).
 Full screen (immersive sticky). "Metro block" look (squared, JetBrains Mono): every color/size from
-`Ui.kt` (tokens), icons from `Icons.kt`, mascot "arcanoide" from `Mascot.kt`; rules in `docs/DESIGN.md`.
+`Ui.kt` (tokens), icons from `Icons.kt`, mascot "gamadōshi" from `Mascot.kt`; rules in `docs/DESIGN.md`.
 Game, seat names/colors and setup choices saved to `SharedPreferences` (restored after a kill).
 `./tablet-setup.sh` applies the kiosk settings via adb (screen on while plugged, rotation
 locked landscape, no heads-up notifications).
@@ -76,11 +76,11 @@ in progress).
 - minSdk 23, **targetSdk 34**: installable on Android 15+ (needs ≥ 24). Not 35/36: they force
   edge-to-edge and predictive Back (`onBackPressed` not called on Android 16), breaking the kiosk.
   Target ≥ 31 needs `android:exported`; ≥ 30 needs `<queries>` to see other Home apps.
-- Version: `versionName` (semver, shown in the menu under "mtg launcher") and `versionCode` (+1 every
+- Version: `versionName` (semver, shown in the menu under "wizādo") and `versionCode` (+1 every
   release) in `AndroidManifest.xml`, the only place.
 - The APK runs on other devices too (no native code). Updates need the same `debug.keystore`
   (git-ignored: keep a backup). "exit to launcher" finds any other Home app (chooser if several).
-- `./build.sh` → `build/mtg-launcher-<versionName>.apk` (aapt2 link with `-A assets` → kotlinc →
+- `./build.sh` → `build/wizado-<versionName>.apk` (aapt2 link with `-A assets` → kotlinc →
   R8 --min-api 23, shrink without obfuscation → zipalign → apksigner with `debug.keystore` generated on first build).
 - `./build.sh install` → build + `adb install -r`. If it hangs on the tablet: `adb push` the APK
   to `/data/local/tmp` and `adb shell pm install -r` it.
@@ -88,4 +88,4 @@ in progress).
   only library `kotlin-stdlib`). Only resource: the
   launcher icon PNGs in `res/mipmap-*`, rendered from `docs/mascot.svg`. Only assets: the
   JetBrains Mono fonts and their `OFL.txt` in `assets/fonts/`.
-- After the first install: press Home on the tablet and pick "MTG Launcher" → "Always".
+- After the first install: press Home on the tablet and pick "Wizādo" → "Always".

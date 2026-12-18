@@ -1,4 +1,4 @@
-package it.mtglauncher
+package it.wizado
 
 import android.view.Gravity
 import android.widget.LinearLayout

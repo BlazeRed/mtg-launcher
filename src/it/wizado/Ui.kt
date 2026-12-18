@@ -1,4 +1,4 @@
-package it.mtglauncher
+package it.wizado
 
 import android.app.Activity
 import android.graphics.Typeface

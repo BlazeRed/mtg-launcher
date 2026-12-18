@@ -1,5 +1,5 @@
-import it.mtglauncher.GameState
-import it.mtglauncher.Seats
+import it.wizado.GameState
+import it.wizado.Seats
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
