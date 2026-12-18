@@ -68,7 +68,7 @@ and loss rules.
 
 *Test:* gate. Checklist: custom color by tap and drag.
 
-### K6 — `SeatMap`
+### K6 — `SeatMap` — done
 
 *Test:* gate. Checklist: commander damage on the mini map and on the player screen, 5-6 players.
 
