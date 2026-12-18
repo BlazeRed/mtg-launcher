@@ -183,7 +183,7 @@ dialog are not in the mockups: same rules.
   `Widgets.kt`). *Test:* +1, -1, back to zero, also in portrait.
 - ✅ **T35 Menu.** Labels `settings` and `exit`; game and system actions in three equal columns
   (`Menu.kt`). *Test:* long press still works.
-- ⬜ **T36 Docs.** New rules in `docs/DESIGN.md`, `CLAUDE.md`, `test/CHECKLIST.md`.
+- ✅ **T36 Docs.** New rules in `docs/DESIGN.md`, `CLAUDE.md`, `test/CHECKLIST.md`.
 - ⬜ **T37 Final check.** `./build.sh install`, checklist on the tablet and on a phone. Monospace
   is wider: look at texts with 5-6 players and on the phone.
 

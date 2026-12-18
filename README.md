@@ -24,8 +24,9 @@ Meet **arcanoide**, the Android robot under a wizard hat: app icon and mascot.
 
 ## Design
 
-Flat and type-first, inspired by Microsoft's **Metro** design language (the Windows Phone look):
-Roboto Light for big numbers and titles, lowercase labels, no shadows or gradients, line icons.
+Flat, square and type-first, inspired by Microsoft's **Metro** design language (the Windows Phone
+look): [JetBrains Mono](https://www.jetbrains.com/lp/mono/) ([OFL](assets/fonts/OFL.txt)),
+lowercase labels, hard block shadows on the selected button only, line icons.
 Player colors come from [Color Hunt](https://colorhunt.co)'s most liked palettes. Rules and tokens:
 [`docs/DESIGN.md`](docs/DESIGN.md).
 
@@ -39,7 +40,7 @@ Player colors come from [Color Hunt](https://colorhunt.co)'s most liked palettes
 - Poison, experience, commander tax, monarch, initiative and ascend
 - Coin, d4 to d20, random first player
 - Player names and colors: 18 presets plus a strip of custom hues, all readable with white text
-- Round menu button where the tiles meet: new game, restart, dice, Android settings, exit to
+- Square menu button where the tiles meet: new game, restart, dice, Android settings, exit to
   launcher, reset all
 - Survives restarts, screen stays on during play
 

@@ -6,7 +6,7 @@
     ... [scenario ...]      only those scenarios (table, menu, keypad, player, rotated)
 
 WIPES the app's data on the device (game, names, colors): every scenario starts from a fresh app.
-Coordinates are screen pixels of the current layout, which the migration must not change.
+Coordinates are screen pixels of the current layout: update them when it moves, then record again.
 """
 import shutil
 import subprocess
@@ -17,7 +17,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 APP = "it.mtglauncher"
 ROOT = Path(__file__).parent / "shots"
-PLAYERS_X = {2: 288, 3: 496, 4: 704, 5: 912, 6: 1120}  # setup buttons, y=634
+PLAYERS_X = {2: 288, 3: 496, 4: 704, 5: 912, 6: 1120}  # setup buttons, y=644
 # x of a minus and a plus tap on seat 0 (bottom right), away from mini map and menu button, y=1000
 SEAT0 = {2: (300, 1700), 3: (1100, 1950), 4: (1100, 1950), 5: (1450, 1950), 6: (1100, 1450)}
 DICE_RESULTS = (1470, 200, 2048, 1536)  # random: blanked before comparing
@@ -69,7 +69,7 @@ def game(players):
     """New 40-life game; a -1/+1 on seat 0 removes the random starter's crown."""
     fresh()
     minus, plus = SEAT0[players]
-    do(tap(PLAYERS_X[players], 634), tap(472, 1207), tap(plus, 1000), tap(minus, 1000), DELTA_GONE)
+    do(tap(PLAYERS_X[players], 644), tap(472, 1207), tap(plus, 1000), tap(minus, 1000), DELTA_GONE)
 
 
 def table():
@@ -84,9 +84,9 @@ def menu():
     game(4)
     do(tap(1024, 768))
     shot("menu")
-    do(tap(1010, 1082))  # reset all
+    do(tap(1172, 1127))  # reset all
     shot("confirm")
-    do(tap(1220, 976), tap(1288, 778))  # cancel, d20
+    do(tap(1220, 976), tap(1288, 815))  # cancel, d20
     shot("menu-d20", DICE_RESULTS)
 
 
@@ -104,11 +104,11 @@ def keypad():
 
 def player():
     game(4)
-    do(tap(1825, 1390))
+    do(tap(1536, 1388))
     shot("player")
     # commander damage: +1 +1, hold +10, -1; then every marker
     do(tap(690, 555), tap(690, 555), hold(1425, 555), tap(235, 555))
-    do(tap(1781, 351), tap(1781, 550), tap(1781, 750), tap(1781, 948), tap(1781, 1147), tap(1781, 1347))
+    do(tap(1781, 370), tap(1781, 565), tap(1781, 760), tap(1781, 958), tap(1781, 1153), tap(1781, 1350))
     shot("player-counters")
     do(tap(1678, 130))  # kill
     shot("player-killed")
@@ -123,10 +123,10 @@ def player():
 
 def rotated():
     game(4)
-    do(tap(220, 145))  # top left seat, 180 degrees
+    do(tap(512, 148))  # top left seat, 180 degrees
     shot("player-180")
     game(6)
-    do(tap(110, 1290))  # left short side, 90 degrees
+    do(tap(110, 768))  # left short side, 90 degrees
     shot("player-90")
     game(6)
     do(tap(256, 768))
