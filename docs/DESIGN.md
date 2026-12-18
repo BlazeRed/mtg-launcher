@@ -27,3 +27,5 @@ Mockup (canvas, private to the owner): https://claude.ai/artifact/5BYtZxgLe2iAQ6
   saying what is lost; buttons on the right, `cancel` outlined, the action filled. Scrim tap = cancel.
 - No animations (old tablet).
 - Sizes in dp (`Ui.dp`); the tablet is 2x, so mockup px = dp.
+  On a screen smaller than the tablet's 1024x768 dp (phones) `Ui.dp` scales every size down by
+  the same factor (smaller of width/1024 and height/768, floor 0.5), so the popups fit.

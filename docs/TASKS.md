@@ -141,6 +141,20 @@ ring in the palette. Name and color live in the player screen; they are kept acr
   runtime and shown under "mtg launcher". *Test:* menu shows v1.0.0.
 - ✅ `build.sh` fails when javac fails (it could write partial classes and still print OK).
 
+## M7 — Phones and 16:9 screens
+
+- ✅ **T27 Popups scaled to the screen.** Tokens are sized for the tablet (1024x768 dp): on a 16:9
+  phone (OnePlus 5, 731x411 dp) setup, menu and player screen ran off the screen (start button,
+  system actions, colors and hue strip unreachable). `Ui.init` scales every dp by
+  min(width/1024, height/768), never above 1, floor 0.5: the tablet stays at exactly 1 (real size,
+  bars included). *Test:* on the phone every popup fits, in both orientations of the player screen.
+- ✅ **T28 Readable mini map with 5-6 players.** The mini map kept the table's proportions, so on
+  side seats it was a sliver with ~8 px numbers. Now it is stretched to its box (like the player
+  screen's map), and side seats get a taller, narrower box (30% of the tile height instead of 26%,
+  28% of the width instead of 34%). *Test:* on the phone the side seat's numbers go from ~12 px
+  to ~30 px; the box stays clear of the life total.
+- ⬜ Check T27/T28 on the tablet: popups unchanged, 4-player mini map still looks right.
+
 ## Open points
 
 - ✅ Full screen: immersive sticky; the keyboard brings the nav bar back, closing a popup hides it.

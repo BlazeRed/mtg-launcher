@@ -19,7 +19,6 @@ class SeatMap {
     private final String[] names;
     private final String[] fallback; // "player N" when no name is set
     private final float[][] seen;   // seats as fractions of my frame
-    private final float aspect;     // map width / height in my frame
     private final boolean controls;
     private final RectF[] rects;    // seats in px, after layout()
     private final RectF[] minus, plus; // where the faint "−"/"+" go (controls only); touch is by half seat
@@ -32,9 +31,8 @@ class SeatMap {
     private final Paint ring = new Paint();
     private float gap;
 
-    /** tableW/tableH: the table's size on screen, for the map's proportions. */
     SeatMap(GameState game, int me, int rotation, float[][] seats, int[] colors, String[] names,
-            float tableW, float tableH, boolean controls) {
+            boolean controls) {
         this.game = game;
         this.me = me;
         this.colors = colors;
@@ -43,7 +41,6 @@ class SeatMap {
         for (int p = 0; p < seats.length; p++) fallback[p] = "player " + (p + 1);
         this.controls = controls;
         seen = Seats.seen(seats, rotation);
-        aspect = rotation == 90 || rotation == 270 ? tableH / tableW : tableW / tableH;
         rects = new RectF[seats.length];
         minus = new RectF[seats.length];
         plus = new RectF[seats.length];
@@ -69,14 +66,11 @@ class SeatMap {
     }
 
     /**
-     * Fits the map, centered, in the given box of my frame: same proportions as the table, or
-     * (with controls) stretched to the whole box so the seats and buttons are as big as possible.
+     * Stretches the map to the given box of my frame, so the seats (and buttons) are as big as
+     * possible: keeping the table's proportions left side tiles with an unreadable sliver.
      */
-    void layout(float left, float top, float maxW, float maxH) {
-        float w = controls ? maxW : Math.min(maxW, maxH * aspect), h = controls ? maxH : w / aspect;
-        bounds.set(left + (maxW - w) / 2, top + (maxH - h) / 2, 0, 0);
-        bounds.right = bounds.left + w;
-        bounds.bottom = bounds.top + h;
+    void layout(float left, float top, float w, float h) {
+        bounds.set(left, top, left + w, top + h);
         gap = Math.max(Ui.dp(Ui.GAP) / 2f, w * 0.008f);
         float smallest = Float.MAX_VALUE;
         for (int p = 0; p < rects.length; p++) {

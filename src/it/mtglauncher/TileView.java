@@ -115,9 +115,9 @@ public class TileView extends View {
         Path[] icons = {Icons.CROWN, Icons.DOOR, Icons.CITY, Icons.POISON, Icons.EXP, Icons.TAX};
         for (int i = 0; i < icons.length; i++) markerIcons[i] = Icons.scaled(icons[i], 0, 0, markerSize);
         // Box sized from the height too, so narrow tiles (5-6 players) keep a readable map.
-        float mapW = lw * 0.34f, mapH = lh * 0.26f;
-        View table = (View) getParent();
-        map = new SeatMap(game, player, rotation, seats, colors, names, table.getWidth(), table.getHeight(), false);
+        // Side seats (5-6 players) are long and low, with room beside the life: a taller, narrower box.
+        float mapW = lw * (sideways() ? 0.28f : 0.34f), mapH = lh * (sideways() ? 0.3f : 0.26f);
+        map = new SeatMap(game, player, rotation, seats, colors, names, false);
         map.layout(lw - margin - mapW, lh - margin - mapH, mapW, mapH);
         nameMax = lw - 3 * margin - mapW;
         refresh(); // markers need the sizes above
