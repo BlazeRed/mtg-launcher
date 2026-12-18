@@ -730,7 +730,7 @@ public class MainActivity extends Activity {
 
         playerPage.addView(section("custom"), spaced());
         strip[0] = new HueStrip(this) {
-            @Override void onPick(int color) {
+            @Override public void onPick(int color) {
                 pick.to(color);
             }
         };

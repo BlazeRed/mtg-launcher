@@ -64,7 +64,7 @@ and loss rules.
 
 *Test:* gate. Screenshots identical.
 
-### K5 — Small views: `Mascot`, `HueStrip`
+### K5 — Small views: `Mascot`, `HueStrip` — done
 
 *Test:* gate. Checklist: custom color by tap and drag.
 
