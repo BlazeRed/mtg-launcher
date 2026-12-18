@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -35,37 +34,20 @@ import java.util.Random
  */
 class MainActivity : Activity() {
 
-    private var players = DEFAULT_PLAYERS
-    private var startingLife = DEFAULT_LIFE
     internal lateinit var table: FrameLayout // tiles (child p = player p), menu button, popups on top
         private set
     private var game: GameState? = null
     private lateinit var seats: Array<FloatArray>
     private val random = Random()
-    // Per seat, kept across restarts and new games (same people at the table). Shared with tiles/maps.
-    private val colors = IntArray(6)
-    private val names = arrayOfNulls<String>(6)
-    private lateinit var prefs: SharedPreferences
-    private val saver = Runnable { save() }
+    private lateinit var store: Store
+    private val saver = Runnable { store.save(game) }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         Ui.init(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        prefs = getPreferences(MODE_PRIVATE)
-        players = prefs.getInt("players", players)
-        startingLife = prefs.getInt("life", startingLife)
-        for (i in colors.indices) {
-            colors[i] = prefs.getInt("color$i", Ui.PLAYER[i])
-            names[i] = prefs.getString("name$i", null)
-        }
-        var saved: GameState? = null
-        try {
-            val s = prefs.getString("game", null)
-            if (s != null) saved = GameState.load(s)
-        } catch (e: RuntimeException) {
-            // ponytail: broken save (e.g. older format) -> start from setup, nothing else to recover
-        }
+        store = Store(getPreferences(MODE_PRIVATE))
+        val saved = store.loadGame()
         if (saved != null) showTable(saved) else showSetup()
     }
 
@@ -86,14 +68,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
-        save()
-    }
-
-    private fun save() {
-        val e = prefs.edit().putInt("players", players).putInt("life", startingLife)
-            .putString("game", game?.save()) // null removes the key
-        for (i in colors.indices) e.putInt("color$i", colors[i]).putString("name$i", names[i])
-        e.apply()
+        store.save(game)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -150,9 +125,9 @@ class MainActivity : Activity() {
     private fun choices(values: IntArray, isPlayers: Boolean): LinearLayout {
         val row = linear(LinearLayout.HORIZONTAL)
         for (value in values) {
-            val b = tileButton(value.toString(), value == (if (isPlayers) players else startingLife))
+            val b = tileButton(value.toString(), value == (if (isPlayers) store.players else store.startingLife))
             b.setOnClickListener { v ->
-                if (isPlayers) players = value else startingLife = value
+                if (isPlayers) store.players = value else store.startingLife = value
                 for (i in 0 until row.childCount) select(row.getChildAt(i) as TextView, row.getChildAt(i) === v)
             }
             val lp = LinearLayout.LayoutParams(Ui.dp(96f), Ui.dp(96f))
@@ -166,18 +141,18 @@ class MainActivity : Activity() {
 
     /** One tile per seat (see Seats), placed by SeatLayout, plus the menu button where they meet. */
     private fun showTable() {
-        showTable(GameState(players, startingLife))
+        showTable(GameState(store.players, store.startingLife))
         highRoll() // every new game and restart starts by picking who goes first
     }
 
     /** Also used to restore a saved game: no high roll here. */
     private fun showTable(g: GameState) {
         game = g
-        players = g.players
-        seats = Seats.of(players)
+        store.players = g.players
+        seats = Seats.of(store.players)
         table = SeatLayout(this, seats)
         table.setBackgroundColor(Ui.GROUND)
-        for (p in 0 until players) table.addView(TileView(this, g, p, seats, colors, names))
+        for (p in 0 until store.players) table.addView(TileView(this, g, p, seats, store.colors, store.names))
         table.addView(menuButton())
         setContentView(table)
     }
@@ -360,13 +335,7 @@ class MainActivity : Activity() {
 
     /** Back to a fresh install: default seats, setup choices and no game; ends on the setup screen. */
     private fun resetAll() {
-        players = DEFAULT_PLAYERS
-        startingLife = DEFAULT_LIFE
-        for (i in colors.indices) {
-            colors[i] = Ui.PLAYER[i]
-            names[i] = null
-        }
-        prefs.edit().clear().apply()
+        store.reset()
         showSetup()
     }
 
@@ -442,13 +411,13 @@ class MainActivity : Activity() {
 
     /** Picks who starts and crowns that tile (a d20 each with tie rerolls gives the same odds). */
     private fun highRoll() {
-        val starter = random.nextInt(players)
-        for (p in 0 until players) (table.getChildAt(p) as TileView).setStarter(p == starter)
+        val starter = random.nextInt(store.players)
+        for (p in 0 until store.players) (table.getChildAt(p) as TileView).setStarter(p == starter)
     }
 
     /** Called on any life change: the crown has done its job. */
     fun clearStarter() {
-        for (p in 0 until players) (table.getChildAt(p) as TileView).setStarter(false)
+        for (p in 0 until store.players) (table.getChildAt(p) as TileView).setStarter(false)
     }
 
     // ---- Keypad ----
@@ -528,7 +497,7 @@ class MainActivity : Activity() {
         nameLine.gravity = Gravity.CENTER_VERTICAL
         titles.addView(nameLine)
         val square = View(this)
-        square.setBackgroundColor(colors[p])
+        square.setBackgroundColor(store.colors[p])
         val sq = LinearLayout.LayoutParams(Ui.dp(20f), Ui.dp(20f))
         sq.rightMargin = Ui.dp(10f)
         nameLine.addView(square, sq)
@@ -575,7 +544,7 @@ class MainActivity : Activity() {
         }
 
         // ---- game tab: map + markers column ----
-        val map = SeatMap(game, p, tile.rotation(), seats, colors, names, true)
+        val map = SeatMap(game, p, tile.rotation(), seats, store.colors, store.names, true)
         val mapView = object : View(this) {
             override fun onSizeChanged(vw: Int, vh: Int, ow: Int, oh: Int) {
                 map.layout(0f, 0f, vw.toFloat(), vh.toFloat())
@@ -650,7 +619,7 @@ class MainActivity : Activity() {
                 else if (i == 2) game.toggleAscended(p)
                 else count(p, i, 1)
                 showAll()
-                for (q in 0 until players) (table.getChildAt(q) as TileView).refresh()
+                for (q in 0 until store.players) (table.getChildAt(q) as TileView).refresh()
             }
             cells[i].minus.setOnClickListener {
                 count(p, i, -1)
@@ -669,13 +638,13 @@ class MainActivity : Activity() {
         val form = clear(LinearLayout.VERTICAL)
         look.addView(form)
         val mascot = Mascot(this, true)
-        mascot.setBody(colors[p])
+        mascot.setBody(store.colors[p])
         val mal = weighted(true, 1f)
         mal.leftMargin = Ui.dp(Ui.PAGE)
         look.addView(mascot, mal)
         form.addView(section("name"), spaced())
         val name = EditText(this)
-        name.setText(names[p] ?: "")
+        name.setText(store.names[p] ?: "")
         name.hint = "player ${p + 1}"
         name.setSingleLine()
         name.setTextColor(Ui.GROUND)
@@ -690,9 +659,9 @@ class MainActivity : Activity() {
             override fun onTextChanged(s: CharSequence, a: Int, b: Int, c: Int) { }
             override fun afterTextChanged(s: Editable) {
                 val t = s.toString().trim { it <= ' ' }.lowercase(Locale.getDefault())
-                names[p] = if (t.isEmpty()) null else t
+                store.names[p] = if (t.isEmpty()) null else t
                 nameText.text = displayName(p)
-                for (q in 0 until players) (table.getChildAt(q) as TileView).refresh() // mini maps too
+                for (q in 0 until store.players) (table.getChildAt(q) as TileView).refresh() // mini maps too
                 mapView.invalidate()
             }
         })
@@ -706,12 +675,12 @@ class MainActivity : Activity() {
         val swatches = Array(Ui.PLAYER.size) { GradientDrawable() }
         lateinit var strip: HueStrip // set below: the strip and the swatches ring each other's pick
         fun pick(color: Int) {
-            colors[p] = color
+            store.colors[p] = color
             square.setBackgroundColor(color)
             mascot.setBody(color)
             for (k in Ui.PLAYER.indices) swatches[k].setStroke(if (Ui.PLAYER[k] == color) ring else 0, Ui.TEXT)
             strip.show(color)
-            for (k in 0 until players) table.getChildAt(k).invalidate() // mini maps too
+            for (k in 0 until store.players) table.getChildAt(k).invalidate() // mini maps too
             mapView.invalidate()
         }
         var swatchRow: LinearLayout? = null
@@ -722,7 +691,7 @@ class MainActivity : Activity() {
                 form.addView(swatchRow, LinearLayout.LayoutParams(-2, -2))
             }
             swatches[i].setColor(color)
-            swatches[i].setStroke(if (color == colors[p]) ring else 0, Ui.TEXT) // white ring = chosen
+            swatches[i].setStroke(if (color == store.colors[p]) ring else 0, Ui.TEXT) // white ring = chosen
             val swatch = View(this)
             swatch.background = swatches[i]
             swatch.setOnClickListener { pick(color) }
@@ -738,11 +707,11 @@ class MainActivity : Activity() {
                 pick(color)
             }
         }
-        strip.show(colors[p])
+        strip.show(store.colors[p])
         playerPage.addView(strip, LinearLayout.LayoutParams(-1, Ui.dp(56f))) // the page's full width
     }
 
-    private fun displayName(p: Int): String = names[p] ?: "player ${p + 1}"
+    private fun displayName(p: Int): String = store.names[p] ?: "player ${p + 1}"
 
     /** Counter k (3 poison, 4 experience, 5 commander tax: steps of 2) moved by d steps. */
     private fun count(p: Int, k: Int, d: Int) {
@@ -806,10 +775,5 @@ class MainActivity : Activity() {
             minus.setTextColor(fg)
             (minus.background as GradientDrawable).setStroke(Ui.dp(Ui.STROKE), fg)
         }
-    }
-
-    private companion object {
-        const val DEFAULT_PLAYERS = 4
-        const val DEFAULT_LIFE = 40
     }
 }
