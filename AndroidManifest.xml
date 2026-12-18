@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="it.mtglauncher"
+    package="it.wizado"
     android:versionCode="3"
     android:versionName="1.0.1">
 
@@ -13,7 +13,7 @@
     </queries>
 
     <application
-        android:label="MTG Launcher"
+        android:label="Wizādo"
         android:icon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
         android:allowBackup="false">

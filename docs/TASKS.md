@@ -155,6 +155,40 @@ ring in the palette. Name and color live in the player screen; they are kept acr
   to ~30 px; the box stays clear of the life total.
 - ⬜ Check T27/T28 on the tablet: popups unchanged, 4-player mini map still looks right.
 
+## M8 — "Metro block" restyle
+
+Metro, squared and monospace. It **replaces** the current look (no theme switch: decide that when
+the second style is designed). `GameState` does not change. Mockups (canvas, private to the owner):
+https://claude.ai/artifact/8tXPoEZmy3K2eh71TrYeus
+
+Decisions: JetBrains Mono (OFL); flat colors, radius 0; selected item = white fill with a hard
+block shadow; `//` before section headers (no `_`); current mascot stays. Keypad and confirm
+dialog are not in the mockups: same rules.
+
+- ✅ **T29 Font.** JetBrains Mono Regular + Bold in `assets/fonts/` with `OFL.txt` (from the
+  official JetBrains repository); `-A assets` on `aapt2 link` in `build.sh`; typefaces loaded in
+  `Ui.init`. *Test:* the tablet shows the new font.
+- ✅ **T30 Square shapes.** Menu button, icon buttons and close "✕" square; icons with square caps
+  and miter joins; block shadow on selected (`Ui.kt`, `MainActivity.kt`, `Icons.kt`,
+  `Widgets.kt`). *Test:* no circular button left.
+- ✅ **T31 `//` headers.** Only in `section()` (`Widgets.kt`).
+- ✅ **T32 Default names `P1`…`P6`.** One function instead of the three copies (`TileView.kt`,
+  `SeatMap.kt`, `PlayerScreen.kt`). *Test:* saved names are kept.
+- ✅ **T33 Tile layout.** Mini map centered at the bottom, name top right (shrinks beside the
+  counters), starter flag bottom right, counters stay top left. The mini map wins the tap over the
+  keypad band: the keypad stays reachable above it. *Test:* 2-6 players, all counters and a
+  12-letter name.
+- ✅ **T34 Counter cells.** While counting: icon left, number right, full-height "−" strip; tap
+  elsewhere in the cell = +1; at zero, centered as now. Remove `roundButton` (`PlayerScreen.kt`,
+  `Widgets.kt`). *Test:* +1, -1, back to zero, also in portrait.
+- ✅ **T35 Menu.** Labels `settings` and `exit`; game and system actions in three equal columns
+  (`Menu.kt`). *Test:* long press still works.
+- ✅ **T36 Docs.** New rules in `docs/DESIGN.md`, `CLAUDE.md`, `test/CHECKLIST.md`.
+- ⬜ **T37 Final check.** `./build.sh install`, checklist on the tablet and on a phone. Monospace
+  is wider: look at texts with 5-6 players and on the phone.
+
+Later, not part of M8: new mascot, wallpaper, the second (rounded, iOS/Material-like) style.
+
 ## Open points
 
 - ✅ Full screen: immersive sticky; the keyboard brings the nav bar back, closing a popup hides it.
