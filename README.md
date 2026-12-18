@@ -54,7 +54,8 @@ then follow "Install on another device" below. No need to build.
 ./build.sh install
 ```
 
-Needs JDK 17 and the Android SDK. Gradle is not required.
+Needs JDK 17, the Android SDK and the Kotlin compiler 2.5.0 (`KOTLIN_HOME`, default `~/.local/kotlinc`).
+Gradle is not required.
 
 ## Install on another device
 

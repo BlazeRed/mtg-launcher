@@ -36,14 +36,14 @@ Branch: `feature/kotlin`. Goal: same app, written in Kotlin, with `MainActivity`
 
 *Test:* `compare` on the same build reports no difference. Full checklist passes.
 
-### K1 — R8 replaces D8 (still all Java) — done, full checklist pending
+### K1 — R8 replaces D8 (still all Java) — done
 
 - `build.sh`: R8 (`com.android.tools.r8.R8` in `build-tools/36.1.0/lib/d8.jar`), keep rules from
   `aapt2 link --proguard`, plus `-dontobfuscate` for readable stack traces.
 
 *Test:* gate + full checklist (the shrinker can break things only at runtime).
 
-### K2 — Kotlin in the build, first file: `Seats`
+### K2 — Kotlin in the build, first file: `Seats` — done
 
 - Install `kotlinc` outside the repo (`KOTLIN_HOME`), version fixed and verified by `build.sh`.
 - Order: `kotlinc` (reads `.kt` and `.java`) → `javac` (with the Kotlin classes) → R8. The JVM check

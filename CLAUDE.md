@@ -70,7 +70,7 @@ locked landscape, no heads-up notifications).
 Task plan and progress: `docs/TASKS.md` (M0–M6 done, release 1.0.0).
 
 ## Build (no Gradle)
-- Toolchain: JDK 17, `~/Android/Sdk` with build-tools 36.1.0 and platform android-36
+- Toolchain: JDK 17, `kotlinc` 2.5.0 in `KOTLIN_HOME` (default `~/.local/kotlinc`), `~/Android/Sdk` with build-tools 36.1.0 and platform android-36
   (used only as compile jar: **use API ≤ 23 only**).
 - minSdk 23, **targetSdk 34**: installable on Android 15+ (needs ≥ 24). Not 35/36: they force
   edge-to-edge and predictive Back (`onBackPressed` not called on Android 16), breaking the kiosk.
@@ -79,10 +79,11 @@ Task plan and progress: `docs/TASKS.md` (M0–M6 done, release 1.0.0).
   release) in `AndroidManifest.xml`, the only place.
 - The APK runs on other devices too (no native code). Updates need the same `debug.keystore`
   (git-ignored: keep a backup). "exit to launcher" finds any other Home app (chooser if several).
-- `./build.sh` → `build/mtg-launcher-<versionName>.apk` (aapt2 link → javac -source 8 + core-lambda-stubs →
+- `./build.sh` → `build/mtg-launcher-<versionName>.apk` (aapt2 link → kotlinc → javac -source 8 + core-lambda-stubs →
   R8 --min-api 23, shrink without obfuscation → zipalign → apksigner with `debug.keystore` generated on first build).
 - `./build.sh install` → build + `adb install -r`. If it hangs on the tablet: `adb push` the APK
   to `/data/local/tmp` and `adb shell pm install -r` it.
-- UI built entirely in Java code (no XML layouts, no libraries, no AndroidX). Only resource: the
+- UI built entirely in code (Java, moving to Kotlin: `docs/KOTLIN.md`; no XML layouts, no AndroidX,
+  only library `kotlin-stdlib`). Only resource: the
   launcher icon PNGs in `res/mipmap-*`, rendered from `docs/mascot.svg`.
 - After the first install: press Home on the tablet and pick "MTG Launcher" → "Always".
