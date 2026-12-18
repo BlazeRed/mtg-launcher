@@ -1,17 +1,13 @@
 package it.mtglauncher
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.provider.Settings
 import android.text.Editable
 import android.text.InputFilter
 import android.text.TextWatcher
@@ -26,7 +22,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import java.util.Locale
-import java.util.Random
 
 /**
  * Setup screen (players, starting life), then the table with one TileView per seat.
@@ -38,7 +33,6 @@ class MainActivity : Activity() {
         private set
     internal var game: GameState? = null
     private lateinit var seats: Array<FloatArray>
-    private val random = Random()
     internal lateinit var store: Store
         private set
     private val saver = Runnable { store.save(game) }
@@ -185,193 +179,6 @@ class MainActivity : Activity() {
                 return true
             }
         }
-    }
-
-    // ---- Menu ----
-
-    /**
-     * Game menu, fixed toward the bottom long side. Left: game actions, dice, system actions.
-     * Right: last die result, normal and upside down so both long sides can read it.
-     * Android Settings and exit start only on a long press.
-     */
-    private fun showMenu() {
-        val panel = page()
-        val overlay = popup(panel, 0, table.width, table.height)
-        panel.addView(header(text("menu", Ui.TITLE, Ui.LIGHT, Ui.TEXT), overlay))
-
-        val body = clear(LinearLayout.HORIZONTAL)
-        panel.addView(body, weighted(false, 1f))
-        val left = clear(LinearLayout.VERTICAL)
-        body.addView(left, weighted(true, 3f))
-        val divider = View(this)
-        divider.setBackgroundColor(Ui.DIVIDER)
-        val dl = LinearLayout.LayoutParams(Ui.dp(Ui.STROKE), -1)
-        dl.rightMargin = Ui.dp(32f)
-        dl.leftMargin = dl.rightMargin
-        body.addView(divider, dl)
-        val right = clear(LinearLayout.VERTICAL)
-        body.addView(right, weighted(true, 1f)) // one number at a time: the buttons get the room
-
-        val upside = resultBlock(right, true)
-        val normal = resultBlock(right, false)
-
-        left.addView(section("game"), spaced())
-        var row = clear(LinearLayout.HORIZONTAL)
-        left.addView(row)
-        row.addView(action("new game", Icons.PLUS) { showSetup() })
-        row.addView(action("restart", Icons.RESTART) { showTable() })
-        row.addView(action("high roll", Icons.CROWN) {
-            closePopup(overlay)
-            highRoll()
-        })
-
-        left.addView(section("dice"), spaced())
-        val dice = clear(LinearLayout.HORIZONTAL)
-        left.addView(dice, LinearLayout.LayoutParams(-1, Ui.dp(100f)))
-        val sides = intArrayOf(2, 4, 6, 8, 10, 12, 20) // 2 = coin
-        val icons = arrayOf(Icons.COIN, Icons.D4, Icons.D6, Icons.D8, Icons.D10, Icons.D12, Icons.D20)
-        for (i in sides.indices) {
-            val n = sides[i]
-            val label = if (n == 2) "coin" else "d$n"
-            val die = tileButton(label, false)
-            die.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(Ui.CAPTION).toFloat())
-            die.typeface = Ui.MEDIUM
-            die.setCompoundDrawables(null, Icons.drawable(icons[i], Ui.dp(40f), false), null, null)
-            die.compoundDrawablePadding = Ui.dp(6f)
-            die.setPadding(0, Ui.dp(14f), 0, Ui.dp(12f)) // air between the die and the button's edge
-            die.setOnClickListener { v ->
-                for (k in 0 until dice.childCount) select(dice.getChildAt(k) as TextView, dice.getChildAt(k) === v)
-                val roll = 1 + random.nextInt(n)
-                // "6." and "9." as on real dice: the upside-down copy must not read as the other one
-                val value = if (n == 2) (if (roll == 1) "heads" else "tails")
-                    else if (roll == 6 || roll == 9) "$roll." else roll.toString()
-                showResult(upside, label, value)
-                showResult(normal, label, value)
-            }
-            val lp = weighted(true, 1f)
-            lp.rightMargin = Ui.dp(8f)
-            dice.addView(die, lp)
-        }
-
-        left.addView(section("system"), spaced())
-        row = clear(LinearLayout.HORIZONTAL)
-        left.addView(row)
-        row.addView(holdAction("android settings", Icons.COG, Intent(Settings.ACTION_SETTINGS)))
-        row.addView(holdAction("exit to launcher", Icons.EXIT, otherLauncher()))
-        row.addView(action("reset all", Icons.BIN) {
-            confirm("reset everything?",
-                "Names, colors, counters and results are deleted, and the game ends. This cannot be undone.",
-                "reset") { resetAll() }
-        })
-
-        // Signature at the bottom left, apart from the actions: mascot head, its name, the app.
-        left.addView(View(this), weighted(false, 1f))
-        row = clear(LinearLayout.HORIZONTAL)
-        row.gravity = Gravity.CENTER_VERTICAL
-        left.addView(row)
-        row.addView(Mascot(this, false), LinearLayout.LayoutParams(Ui.dp(72f), Ui.dp(72f)))
-        val sign = clear(LinearLayout.VERTICAL)
-        val gl = LinearLayout.LayoutParams(-2, -2)
-        gl.leftMargin = Ui.dp(16f)
-        row.addView(sign, gl)
-        sign.addView(text(Mascot.NAME, Ui.BODY, Ui.REGULAR, Ui.TEXT))
-        sign.addView(text("mtg launcher", Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM))
-        sign.addView(text("v" + versionName(), Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM))
-    }
-
-    /** versionName from the manifest (the one place to bump it, with versionCode). */
-    private fun versionName(): String? =
-        try {
-            packageManager.getPackageInfo(packageName, 0).versionName
-        } catch (e: PackageManager.NameNotFoundException) {
-            "?" // ponytail: cannot happen for our own package
-        }
-
-    /** Back to a fresh install: default seats, setup choices and no game; ends on the setup screen. */
-    private fun resetAll() {
-        store.reset()
-        showSetup()
-    }
-
-    /** Caption + big value, aligned to the bottom (upside down: to the top, facing the far side). */
-    private fun resultBlock(parent: LinearLayout, upsideDown: Boolean): Array<TextView> {
-        val block = clear(LinearLayout.VERTICAL)
-        block.gravity = Gravity.BOTTOM
-        if (upsideDown) block.rotation = 180f
-        val caption = text("", Ui.SECTION, Ui.REGULAR, Ui.TEXT_DIM)
-        val value = text("", 160f, Ui.THIN, Ui.TEXT)
-        value.setSingleLine()
-        block.addView(caption)
-        block.addView(value)
-        parent.addView(block, weighted(false, 1f))
-        return arrayOf(caption, value)
-    }
-
-    private fun showResult(block: Array<TextView>, caption: String, value: String) {
-        block[0].text = caption
-        block[1].text = value
-        // "tails" fits the narrow column
-        block[1].setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(if (value.length > 3) 64f else 160f).toFloat())
-    }
-
-    /** Icon in a ring with its label under it. */
-    private fun action(label: String, icon: Path, click: View.OnClickListener?): TextView {
-        val t = text(label, Ui.BODY, Ui.REGULAR, Ui.TEXT)
-        t.gravity = Gravity.CENTER
-        t.setCompoundDrawables(null, Icons.drawable(icon, Ui.dp(80f), true), null, null)
-        t.compoundDrawablePadding = Ui.dp(8f)
-        t.setPadding(0, 0, Ui.dp(40f), 0)
-        if (click != null) t.setOnClickListener(click)
-        return t
-    }
-
-    /**
-     * Any Home app but this one: that app directly when it is the only one, else Android's chooser
-     * (on Android 6 it lists this app too). Null when there is none.
-     */
-    private fun otherLauncher(): Intent? {
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        var only: Intent? = null
-        var others = 0
-        for (r in packageManager.queryIntentActivities(home, 0)) {
-            if (r.activityInfo.packageName == packageName) continue
-            others++
-            only = Intent(home).setClassName(r.activityInfo.packageName, r.activityInfo.name)
-        }
-        return if (others == 0) null else if (others == 1) only else Intent.createChooser(home, "launcher")
-    }
-
-    /** Leaves the kiosk: only a long press starts the intent (null: "not available"); the caption says so. */
-    private fun holdAction(label: String, icon: Path, intent: Intent?): LinearLayout {
-        val box = clear(LinearLayout.VERTICAL)
-        box.gravity = Gravity.CENTER_HORIZONTAL
-        box.setPadding(0, 0, Ui.dp(40f), 0)
-        val t = action(label, icon, null)
-        t.setPadding(0, 0, 0, 0)
-        val caption = text("hold to open", Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM)
-        t.setOnLongClickListener {
-            try {
-                if (intent == null) throw ActivityNotFoundException()
-                startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            } catch (e: ActivityNotFoundException) {
-                caption.text = "not available"
-            }
-            true
-        }
-        box.addView(t)
-        box.addView(caption)
-        return box
-    }
-
-    /** Picks who starts and crowns that tile (a d20 each with tie rerolls gives the same odds). */
-    private fun highRoll() {
-        val starter = random.nextInt(store.players)
-        for (p in 0 until store.players) (table.getChildAt(p) as TileView).setStarter(p == starter)
-    }
-
-    /** Called on any life change: the crown has done its job. */
-    fun clearStarter() {
-        for (p in 0 until store.players) (table.getChildAt(p) as TileView).setStarter(false)
     }
 
     // ---- Keypad ----

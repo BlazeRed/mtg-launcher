@@ -91,7 +91,7 @@ Order, smallest risk first. Each one is its own commit and passes the gate:
 1. K9a: shared widgets (text, buttons, popup, confirm, header) → `Widgets.kt` — done
 2. K9b: saved state (colors, names, game, setup choices) → `Store.kt` — done
 3. K9c: setup screen — done
-4. K9d: menu, high roll, coin/dice, system actions
+4. K9d: menu, high roll, coin/dice, system actions — done
 5. K9e: keypad
 6. K9f: player screen, moved as it is
 7. K9g: `showPlayer` (231 lines) broken into one function per section
