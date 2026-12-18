@@ -78,7 +78,7 @@ and loss rules.
 
 *Test:* gate. Checklist: all touch gestures on every rotation (6 players).
 
-### K8 — `MainActivity`, 1:1
+### K8 — `MainActivity`, 1:1 — done
 
 - Converted as it is, long functions included. Restructuring starts at K9.
 

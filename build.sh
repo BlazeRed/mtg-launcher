@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a signed debug APK without Gradle: aapt2 -> kotlinc -> javac -> R8 -> zipalign -> apksigner.
+# Build a signed debug APK without Gradle: aapt2 -> kotlinc -> R8 -> zipalign -> apksigner.
 # Usage: ./build.sh            build build/mtg-launcher-<versionName>.apk
 #        ./build.sh install    build and install on the connected device (adb)
 set -euo pipefail
@@ -27,16 +27,8 @@ rm -rf "$OUT" && mkdir -p "$OUT/classes" "$OUT/test"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest AndroidManifest.xml \
     --min-sdk-version 23 --target-sdk-version 34 --proguard "$OUT/aapt.pro" "$OUT/res.zip"
 
-# kotlinc first (reads the .java files too, to resolve them), then javac with the Kotlin classes.
 "$KOTLIN_HOME/bin/kotlinc" -no-jdk -jvm-target 1.8 -classpath "$JAR" -d "$OUT/classes" \
-    $(find src -name '*.kt' -o -name '*.java')
-
-# javac may write some classes even when it fails: its exit status decides, not the output folder.
-javac_ok=0
-javac -nowarn -source 8 -target 8 -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" \
-    -classpath "$OUT/classes:$STDLIB" -d "$OUT/classes" $(find src -name '*.java') > "$OUT/javac.log" 2>&1 || javac_ok=$?
-grep -v 'bootstrap classpath' "$OUT/javac.log" || true
-[ "$javac_ok" -eq 0 ] || { echo "javac failed"; exit 1; }
+    $(find src -name '*.kt')
 
 # Rules self-check on the plain JVM: stops the build if a game rule breaks.
 javac -nowarn -source 8 -target 8 -cp "$OUT/classes:$STDLIB" -d "$OUT/test" test/GameStateCheck.java 2>&1 \
