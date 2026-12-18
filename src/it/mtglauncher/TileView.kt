@@ -12,7 +12,8 @@ import android.view.View
  * "Local" = the player's own frame: for 90/270 width and height are swapped.
  * 90 = player sits on the screen's left side, 270 = right side, 180 = top side.
  * Look (see Ui): markers top-left (monarch, initiative, ascend, poison N, experience N, tax N),
- * starter flag top-right, life centered, name bottom-left, mini map bottom-right.
+ * name top-right (below the markers when they leave no room), life centered, mini map bottom
+ * center, starter flag bottom-right.
  */
 class TileView(
     ctx: Context,
@@ -38,18 +39,22 @@ class TileView(
     private val markerKind = IntArray(6)            // markers shown now, in order
     private val markerText = arrayOfNulls<String>(6)
     private val markerX = FloatArray(6)
+    private val markerY = FloatArray(6)
     private var markers = 0
     private var margin = 0f
     private var flagSize = 0f
     private var markerSize = 0f
-    private var nameMax = 0f
+    private var nameX = 0f                // right edge and baseline, set by placeName()
+    private var nameY = 0f
+    private var leftInset = 0f            // first row only: room for the menu button, when
+    private var rightInset = 0f           // that top corner of the tile touches it
     private var countersSize = 0f
     private var nameSize = 0f
     private var localX = 0f // set by toLocal()
     private var localY = 0f
 
     private var lifeText = ""
-    private var nameText: String? = null  // null = no name
+    private var nameText = ""
     private var deltaSum = 0              // sum of recent changes, shown until DELTA_CLEAR_MS without taps
     private var deltaText: String? = null // null = hidden
     private var starter = false           // high roll winner: crown + white border until the first life change
@@ -70,6 +75,7 @@ class TileView(
     }
 
     init {
+        name.textAlign = Paint.Align.RIGHT
         life.typeface = Ui.REGULAR
         delta.typeface = Ui.REGULAR
         name.typeface = Ui.BOLD
@@ -99,10 +105,20 @@ class TileView(
         life.textSize = minOf(lh * Ui.LIFE, lw * 0.3f)
         delta.textSize = life.textSize * 0.3f
         hint.textSize = life.textSize * 0.45f
+        // Top corners of the player's frame, as table points: upright seats and the ones across.
+        val s = seats[player]
+        val inset = lh * MainActivity.MENU_HALF * 2 // a row tile is half the table high
+        if (seatRotation == 0 || seatRotation == 180) {
+            val cx = Seats.center(seats)[0]
+            val atStart = Math.abs((if (seatRotation == 0) s.x else s.x + s.w) - cx) < 0.01f
+            val atEnd = Math.abs((if (seatRotation == 0) s.x + s.w else s.x) - cx) < 0.01f
+            leftInset = if (atStart) inset else 0f
+            rightInset = if (atEnd) inset else 0f
+        }
         countersSize = minOf(Ui.dp(Ui.SECTION).toFloat(), lh * 0.07f)
         nameSize = minOf(Ui.dp(34f).toFloat(), lh * 0.1f)
         flagSize = minOf(Ui.dp(44f).toFloat(), lh * 0.12f)
-        flag = Icons.scaled(Icons.FLAG, lw - margin - flagSize, margin, flagSize)
+        flag = Icons.scaled(Icons.FLAG, lw - margin - flagSize, lh - margin - flagSize, flagSize)
         flagStroke = Icons.stroke(Ui.TEXT, flagSize)
         markerSize = countersSize * 1.3f
         iconStroke = Icons.stroke(Ui.TEXT, markerSize)
@@ -113,9 +129,8 @@ class TileView(
         val mapW = lw * (if (sideways()) 0.28f else 0.34f)
         val mapH = lh * (if (sideways()) 0.3f else 0.26f)
         map = SeatMap(game, player, seatRotation, seats, colors, names, false).apply {
-            layout(lw - margin - mapW, lh - margin - mapH, mapW, mapH)
+            layout((lw - mapW) / 2f, lh - margin - mapH, mapW, mapH)
         }
-        nameMax = lw - 3 * margin - mapW
         refresh() // markers need the sizes above
     }
 
@@ -141,17 +156,17 @@ class TileView(
         c.drawText("−", lw * 0.07f, hintY, hint)
         c.drawText("+", lw * 0.93f, hintY, hint)
         deltaText?.let { c.drawText(it, lw / 2f, lh * 0.17f - delta.ascent() / 2f, delta) }
-        val textY = margin + markerSize / 2f - (counters.ascent() + counters.descent()) / 2f
+        val textY = markerSize / 2f - (counters.ascent() + counters.descent()) / 2f
         for (i in 0 until markers) {
             c.save()
-            c.translate(markerX[i], margin) // translate only: scaling a path blurs it
+            c.translate(markerX[i], markerY[i]) // translate only: scaling a path blurs it
             c.drawPath(markerIcons[markerKind[i]], iconStroke)
             c.restore()
             val t = markerText[i]
-            if (t != null) c.drawText(t, markerX[i] + markerSize * 1.15f, textY, counters)
+            if (t != null) c.drawText(t, markerX[i] + markerSize * 1.15f, markerY[i] + textY, counters)
         }
         if (starter) c.drawPath(flag, flagStroke)
-        nameText?.let { c.drawText(it, margin, lh - margin - name.descent(), name) }
+        c.drawText(nameText, nameX, nameY, name)
         map?.draw(c)
         c.restore()
         if (game.isOut(player)) c.drawColor(Ui.OUT)
@@ -205,35 +220,67 @@ class TileView(
     fun refresh() {
         lifeText = game.life[player].toString()
         nameText = names[player] ?: defaultName(player)
-        fitTexts() // before marker(): it measures with the counters paint
+        counters.textSize = countersSize // before marker(): it measures with this paint
         markers = 0
         if (markerSize > 0) { // sized
-            var x = margin
+            var x = margin + leftInset
             if (game.monarch == player) x = marker(0, null, x)
             if (game.initiative == player) x = marker(1, null, x)
             if (game.ascended[player]) x = marker(2, null, x)
             if (game.poison[player] > 0) x = marker(3, game.poison[player].toString(), x)
             if (game.experience[player] > 0) x = marker(4, game.experience[player].toString(), x)
             if (game.tax[player] > 0) marker(5, game.tax[player].toString(), x)
+            placeName()
         }
         map?.update()
         invalidate()
     }
 
-    /** Adds marker k at x (icon, then its number if any); returns where the next one starts. */
+    /**
+     * Adds marker k at x (icon, then its number if any), on a new row when it does not fit
+     * (narrow tiles, 5-6 players); returns where the next one starts.
+     */
     private fun marker(k: Int, text: String?, x: Float): Float {
+        var width = markerSize * 1.15f
+        if (text != null) width += counters.measureText(text)
+        var left = x
+        var top = if (markers == 0) margin else markerY[markers - 1]
+        val limit = localWidth() - margin - (if (top == margin) rightInset else 0f)
+        if (markers > 0 && left + width > limit) {
+            left = margin
+            top += markerSize * ROW
+        }
         markerKind[markers] = k
         markerText[markers] = text
-        markerX[markers++] = x
-        var next = x + markerSize * 1.15f
-        if (text != null) next += counters.measureText(text)
-        return next + markerSize * 0.6f
+        markerX[markers] = left
+        markerY[markers++] = top
+        return left + width + markerSize * 0.6f
     }
 
-    /** Markers text at its token size; name shrunk to fit beside the mini map. */
-    private fun fitTexts() {
-        counters.textSize = countersSize
-        fit(name, nameText, nameSize, nameMax)
+    /**
+     * Name on the first row, shrunk to fit beside the markers there; if that would shrink it
+     * too much, on its own row under them.
+     */
+    private fun placeName() {
+        var end = 0f // right edge of the first marker row
+        for (i in 0 until markers) {
+            if (markerY[i] != margin) break
+            val t = markerText[i]
+            end = markerX[i] + markerSize * 1.15f + (if (t != null) counters.measureText(t) else 0f)
+        }
+        val full = localWidth() - 2 * margin
+        var right = localWidth() - margin - rightInset
+        var room = right - (if (markers == 0) margin + leftInset else end + margin)
+        var top = margin
+        name.textSize = nameSize
+        if (room < name.measureText(nameText) * MIN_NAME) {
+            room = full
+            right = localWidth() - margin
+            top = (if (markers == 0) margin else markerY[markers - 1]) + markerSize * ROW
+        }
+        fit(name, nameText, nameSize, room)
+        nameX = right
+        nameY = top + markerSize / 2f - (name.ascent() + name.descent()) / 2f
     }
 
     fun player(): Int = player
@@ -279,10 +326,12 @@ class TileView(
     companion object {
         const val LONG_PRESS_MS = 500
         private const val DELTA_CLEAR_MS = 2000
+        private const val ROW = 1.4f      // top rows pitch, in marker sizes
+        private const val MIN_NAME = 0.6f // smallest name scale beside the markers
 
-        private fun fit(p: Paint, s: String?, size: Float, max: Float) {
+        private fun fit(p: Paint, s: String, size: Float, max: Float) {
             p.textSize = size
-            if (s == null || max <= 0) return
+            if (max <= 0) return
             val width = p.measureText(s)
             if (width > max) p.textSize = size * max / width
         }

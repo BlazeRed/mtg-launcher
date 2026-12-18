@@ -150,7 +150,7 @@ class MainActivity : Activity() {
             override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
                 cx = center[0] * w
                 cy = center[1] * h
-                r = minOf(w, h) * 0.04f
+                r = minOf(w, h) * MENU_HALF
             }
 
             override fun onDraw(c: Canvas) {
@@ -173,5 +173,9 @@ class MainActivity : Activity() {
                 return true
             }
         }
+    }
+
+    companion object {
+        const val MENU_HALF = 0.04f // menu button half side, fraction of the table's short side
     }
 }

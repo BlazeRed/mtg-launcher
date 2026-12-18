@@ -174,7 +174,7 @@ dialog are not in the mockups: same rules.
 - ✅ **T31 `//` headers.** Only in `section()` (`Widgets.kt`).
 - ✅ **T32 Default names `P1`…`P6`.** One function instead of the three copies (`TileView.kt`,
   `SeatMap.kt`, `PlayerScreen.kt`). *Test:* saved names are kept.
-- ⬜ **T33 Tile layout.** Mini map centered at the bottom, name top right (shrinks beside the
+- ✅ **T33 Tile layout.** Mini map centered at the bottom, name top right (shrinks beside the
   counters), starter flag bottom right, counters stay top left. The mini map wins the tap over the
   keypad band: the keypad stays reachable above it. *Test:* 2-6 players, all counters and a
   12-letter name.
