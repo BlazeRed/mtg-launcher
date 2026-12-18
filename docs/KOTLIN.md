@@ -53,7 +53,7 @@ Branch: `feature/kotlin`. Goal: same app, written in Kotlin, with `MainActivity`
 *Test:* gate. `GameStateCheck.java` unchanged and green. Compare size and build time with K0.
 **Go/no-go:** if the build or R8 is a problem, stop here; nothing else has changed.
 
-### K3 — Game rules: `GameState`
+### K3 — Game rules: `GameState` — done
 
 - 1:1 conversion, public API unchanged for Java callers (`@JvmField`, `@JvmStatic`).
 
