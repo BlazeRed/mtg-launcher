@@ -43,3 +43,6 @@ class Store(private val prefs: SharedPreferences) {
         const val DEFAULT_LIFE = 40
     }
 }
+
+/** Shown when seat p has no name. */
+internal fun defaultName(p: Int): String = "P${p + 1}"

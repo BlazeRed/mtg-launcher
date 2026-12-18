@@ -204,7 +204,7 @@ class TileView(
     /** Rebuilds the cached strings from GameState and redraws. Called on change, never in onDraw. */
     fun refresh() {
         lifeText = game.life[player].toString()
-        nameText = names[player] ?: "player ${player + 1}"
+        nameText = names[player] ?: defaultName(player)
         fitTexts() // before marker(): it measures with the counters paint
         markers = 0
         if (markerSize > 0) { // sized

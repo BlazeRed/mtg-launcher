@@ -20,7 +20,7 @@ class SeatMap(
     private val controls: Boolean,
 ) {
 
-    private val fallback = Array(seats.size) { "player ${it + 1}" } // when no name is set
+    private val fallback = Array(seats.size, ::defaultName) // when no name is set
     private val seen = Seats.seen(seats, rotation) // seats as fractions of my frame
     private val rects = Array(seats.size) { RectF() } // seats in px, after layout()
     // where the faint "−"/"+" go (controls only); touch is by half seat

@@ -172,7 +172,7 @@ dialog are not in the mockups: same rules.
   and miter joins; block shadow on selected (`Ui.kt`, `MainActivity.kt`, `Icons.kt`,
   `Widgets.kt`). *Test:* no circular button left.
 - ✅ **T31 `//` headers.** Only in `section()` (`Widgets.kt`).
-- ⬜ **T32 Default names `P1`…`P6`.** One function instead of the three copies (`TileView.kt`,
+- ✅ **T32 Default names `P1`…`P6`.** One function instead of the three copies (`TileView.kt`,
   `SeatMap.kt`, `PlayerScreen.kt`). *Test:* saved names are kept.
 - ⬜ **T33 Tile layout.** Mini map centered at the bottom, name top right (shrinks beside the
   counters), starter flag bottom right, counters stay top left. The mini map wins the tap over the

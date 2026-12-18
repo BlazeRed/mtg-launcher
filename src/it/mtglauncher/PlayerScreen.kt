@@ -277,7 +277,7 @@ private fun MainActivity.lookPage(p: Int, onName: () -> Unit, onColor: (Int) -> 
 private fun MainActivity.nameField(p: Int, onChange: () -> Unit): EditText {
     val name = EditText(this)
     name.setText(store.names[p] ?: "")
-    name.hint = "player ${p + 1}"
+    name.hint = defaultName(p)
     name.setSingleLine()
     name.setTextColor(Ui.GROUND)
     name.setHintTextColor(0xFF606060.toInt())
@@ -298,7 +298,7 @@ private fun MainActivity.nameField(p: Int, onChange: () -> Unit): EditText {
     return name
 }
 
-private fun MainActivity.displayName(p: Int): String = store.names[p] ?: "player ${p + 1}"
+private fun MainActivity.displayName(p: Int): String = store.names[p] ?: defaultName(p)
 
 /** Counter k (3 poison, 4 experience, 5 commander tax: steps of 2) moved by d steps. */
 private fun GameState.count(p: Int, k: Int, d: Int) {
