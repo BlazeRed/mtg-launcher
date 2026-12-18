@@ -59,7 +59,7 @@ The whole system lives in code, with no XML themes: colors, type and spacing are
 
 ## Download
 
-Get `wizado-<version>.apk` from the [latest release](https://github.com/BlazeRed/mtg-launcher/releases/latest),
+Get `wizado-<version>.apk` from the [latest release](https://github.com/BlazeRed/wizado/releases/latest),
 then follow "Install on another device" below. No need to build.
 
 ## Build
