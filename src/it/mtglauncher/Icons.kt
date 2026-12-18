@@ -67,40 +67,43 @@ object Icons {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.style = Paint.Style.STROKE
         p.strokeWidth = Ui.ICON_STROKE * size / 24f
-        p.strokeJoin = Paint.Join.ROUND
-        p.strokeCap = Paint.Cap.ROUND
+        p.strokeJoin = Paint.Join.MITER
+        p.strokeCap = Paint.Cap.SQUARE
         p.color = color
         return p
     }
 
-    /** Icon as a Drawable for widgets (e.g. TextView compound drawable); ring = circle around it. */
-    fun drawable(icon: Path, sizePx: Int, ring: Boolean): Drawable = object : Drawable() {
-        val stroke = Icons.stroke(Ui.TEXT, if (ring) sizePx * 0.47f else sizePx.toFloat())
+    /** Icon as a Drawable for widgets (e.g. TextView compound drawable); boxed = square outline around it. */
+    fun drawable(icon: Path, sizePx: Int, boxed: Boolean): Drawable = object : Drawable() {
+        val stroke = Icons.stroke(Ui.TEXT, if (boxed) sizePx * 0.47f else sizePx.toFloat())
         var path: Path? = null
-        val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
         init {
-            ringPaint.style = Paint.Style.STROKE
-            ringPaint.strokeWidth = Ui.dp(Ui.STROKE).toFloat()
-            ringPaint.color = Ui.TEXT
+            boxPaint.style = Paint.Style.STROKE
+            boxPaint.strokeWidth = Ui.dp(Ui.STROKE).toFloat()
+            boxPaint.color = Ui.TEXT
             setBounds(0, 0, sizePx, sizePx)
         }
 
         override fun onBoundsChange(b: Rect) {
-            val size = b.width() * (if (ring) 0.47f else 1f)
+            val size = b.width() * (if (boxed) 0.47f else 1f)
             stroke.strokeWidth = Ui.ICON_STROKE * size / 24f
             path = scaled(icon, b.exactCenterX() - size / 2f, b.exactCenterY() - size / 2f, size)
         }
 
         override fun draw(c: Canvas) {
             val b = bounds
-            if (ring) c.drawCircle(b.exactCenterX(), b.exactCenterY(), b.width() / 2f - ringPaint.strokeWidth, ringPaint)
+            if (boxed) {
+                val i = boxPaint.strokeWidth / 2f
+                c.drawRect(b.left + i, b.top + i, b.right - i, b.bottom - i, boxPaint)
+            }
             path?.let { c.drawPath(it, stroke) }
         }
 
         override fun setTint(color: Int) {
             stroke.color = color
-            ringPaint.color = color
+            boxPaint.color = color
             invalidateSelf()
         }
 

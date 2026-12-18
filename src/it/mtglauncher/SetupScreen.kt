@@ -11,6 +11,7 @@ internal fun MainActivity.showSetup() {
     game = null // a kill while here comes back to setup, not to the old game
     val root = linear(LinearLayout.VERTICAL)
     root.gravity = Gravity.CENTER_VERTICAL
+    root.clipChildren = false // block shadows
     val pad = Ui.dp(Ui.PAGE) * 2
     root.setPadding(pad, 0, pad, 0)
     root.addView(text("new game", Ui.TITLE, Ui.REGULAR, Ui.TEXT))
@@ -39,6 +40,7 @@ internal fun MainActivity.showSetup() {
 
 private fun MainActivity.choices(values: IntArray, isPlayers: Boolean): LinearLayout {
     val row = linear(LinearLayout.HORIZONTAL)
+    row.clipChildren = false
     for (value in values) {
         val b = tileButton(value.toString(), value == (if (isPlayers) store.players else store.startingLife))
         b.setOnClickListener { v ->

@@ -168,7 +168,7 @@ dialog are not in the mockups: same rules.
 - ✅ **T29 Font.** JetBrains Mono Regular + Bold in `assets/fonts/` with `OFL.txt` (from the
   official JetBrains repository); `-A assets` on `aapt2 link` in `build.sh`; typefaces loaded in
   `Ui.init`. *Test:* the tablet shows the new font.
-- ⬜ **T30 Square shapes.** Menu button, icon buttons and close "✕" square; icons with square caps
+- ✅ **T30 Square shapes.** Menu button, icon buttons and close "✕" square; icons with square caps
   and miter joins; block shadow on selected (`Ui.kt`, `MainActivity.kt`, `Icons.kt`,
   `Widgets.kt`). *Test:* no circular button left.
 - ⬜ **T31 `//` headers.** Only in `section()` (`Widgets.kt`).

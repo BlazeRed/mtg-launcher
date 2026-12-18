@@ -18,6 +18,7 @@ object Ui {
     const val TEXT = 0xFFFFFFFF.toInt()
     const val TEXT_DIM = 0xFF9E9E9E.toInt()
     const val HINT = 0x99FFFFFF.toInt()     // faint "−"/"+" on tiles
+    const val SHADOW = 0xFF555555.toInt()   // block shadow under a selected button
     const val FIELD = 0xFFBFBFBF.toInt()    // text field background (black text)
     const val OUT = 0xA1000000.toInt()      // over a tile whose player is out
     const val SCRIM = 0xF5000000.toInt()    // behind popups (96%)
@@ -71,10 +72,11 @@ object Ui {
     const val GAP = 4f             // between tiles and cells
     const val MARGIN = 24f         // inside tiles
     const val PAGE = 48f           // popup padding
-    const val STROKE = 2f          // outlines, rings
+    const val STROKE = 2f          // outlines
     const val RING = 6f            // starter border on a tile
     const val TOUCH = 48f          // smallest touch target
     const val ICON = 32f           // icon size in popups
+    const val SHADOW_OFFSET = 6f
     const val ICON_STROKE = 1.6f  // in icon units (24-unit grid)
 
     private var density = 2f

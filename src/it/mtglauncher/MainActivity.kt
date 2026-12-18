@@ -9,6 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
+import kotlin.math.abs
 
 /**
  * Setup screen (players, starting life), then the table with one TileView per seat.
@@ -128,19 +129,19 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Round button where the tiles meet (Seats.center), drawn over them: black, white ring, "•••".
-     * It takes only touches inside its circle: everything else falls through to the tile below.
+     * Square button where the tiles meet (Seats.center), drawn over them: black, white outline, "•••".
+     * It takes only touches inside its square: everything else falls through to the tile below.
      */
     private fun menuButton(): View {
         val center = Seats.center(seats)
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-        val white = Paint(Paint.ANTI_ALIAS_FLAG)
-        val ring = Paint(Paint.ANTI_ALIAS_FLAG)
+        val fill = Paint()
+        val white = Paint()
+        val outline = Paint()
         fill.color = Ui.GROUND
         white.color = Ui.TEXT
-        ring.color = Ui.TEXT
-        ring.style = Paint.Style.STROKE
-        ring.strokeWidth = Ui.dp(Ui.STROKE).toFloat()
+        outline.color = Ui.TEXT
+        outline.style = Paint.Style.STROKE
+        outline.strokeWidth = Ui.dp(Ui.STROKE).toFloat()
         return object : View(this) {
             var cx = 0f
             var cy = 0f
@@ -153,15 +154,20 @@ class MainActivity : Activity() {
             }
 
             override fun onDraw(c: Canvas) {
-                c.drawCircle(cx, cy, r, fill)
-                c.drawCircle(cx, cy, r - ring.strokeWidth / 2f, ring)
-                for (i in -1..1) c.drawCircle(cx + i * r * 0.4f, cy, r * 0.09f, white)
+                val i = outline.strokeWidth / 2f
+                c.drawRect(cx - r, cy - r, cx + r, cy + r, fill)
+                c.drawRect(cx - r + i, cy - r + i, cx + r - i, cy + r - i, outline)
+                val d = r * 0.09f // half side of a dot
+                for (k in -1..1) {
+                    val x = cx + k * r * 0.4f
+                    c.drawRect(x - d, cy - d, x + d, cy + d, white)
+                }
             }
 
             override fun onTouchEvent(e: MotionEvent): Boolean {
                 val dx = e.x - cx
                 val dy = e.y - cy
-                val inside = dx * dx + dy * dy <= r * r
+                val inside = abs(dx) <= r && abs(dy) <= r
                 if (e.actionMasked == MotionEvent.ACTION_DOWN) return inside // false: tile gets it
                 if (e.actionMasked == MotionEvent.ACTION_UP && inside) showMenu()
                 return true

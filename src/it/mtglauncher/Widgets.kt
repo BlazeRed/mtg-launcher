@@ -1,7 +1,12 @@
 package it.mtglauncher
 
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
@@ -80,7 +85,7 @@ internal fun Context.page(): LinearLayout {
     return l
 }
 
-/** Title on the left, close (×) in a ring on the right. */
+/** Title on the left, close (×) in a square on the right. */
 internal fun MainActivity.header(title: View, overlay: View): LinearLayout {
     val row = clear(LinearLayout.HORIZONTAL)
     row.gravity = Gravity.CENTER_VERTICAL
@@ -111,7 +116,10 @@ internal fun sized(t: TextView, px: Float): TextView {
 
 internal fun Context.section(s: String): TextView = text(s, Ui.SECTION, Ui.REGULAR, Ui.TEXT_DIM)
 
-/** Flat square button: white with black text when selected, SURFACE otherwise. */
+/**
+ * Flat square button: white with black text and a block shadow when selected, SURFACE otherwise.
+ * The shadow is drawn outside the bounds: the parents need clipChildren = false.
+ */
 internal fun Context.tileButton(s: String, selected: Boolean): TextView {
     val t = text(s, Ui.BODY, Ui.REGULAR, Ui.TEXT)
     t.gravity = Gravity.CENTER
@@ -120,9 +128,28 @@ internal fun Context.tileButton(s: String, selected: Boolean): TextView {
 }
 
 internal fun select(t: TextView, selected: Boolean) {
-    t.setBackgroundColor(if (selected) Ui.TEXT else Ui.SURFACE)
+    t.background = if (selected) BlockShadow() else ColorDrawable(Ui.SURFACE)
     t.setTextColor(if (selected) Ui.GROUND else Ui.TEXT)
     for (d in t.compoundDrawables) d?.setTint(if (selected) Ui.GROUND else Ui.TEXT)
+}
+
+/** White fill with a hard shadow offset down and right. */
+private class BlockShadow : Drawable() {
+    private val paint = Paint()
+
+    override fun draw(c: Canvas) {
+        val o = Ui.dp(Ui.SHADOW_OFFSET).toFloat()
+        val w = bounds.width().toFloat()
+        val h = bounds.height().toFloat()
+        paint.color = Ui.SHADOW
+        c.drawRect(o, o, w + o, h + o, paint)
+        paint.color = Ui.TEXT
+        c.drawRect(0f, 0f, w, h, paint)
+    }
+
+    override fun setAlpha(a: Int) { }
+    override fun setColorFilter(f: ColorFilter?) { }
+    override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
 
 /** Secondary button: white outline, no fill. */
@@ -135,12 +162,11 @@ internal fun Context.outlined(s: String): TextView {
     return t
 }
 
-/** Small round −/+ button with a white ring. */
+/** Small −/+ button with a white outline. */
 internal fun Context.roundButton(s: String): TextView {
     val t = text(s, 28f, Ui.REGULAR, Ui.TEXT)
     t.gravity = Gravity.CENTER
     val g = GradientDrawable()
-    g.shape = GradientDrawable.OVAL
     g.setStroke(Ui.dp(Ui.STROKE), Ui.TEXT)
     t.background = g
     return t
