@@ -88,7 +88,7 @@ and loss rules.
 
 Order, smallest risk first. Each one is its own commit and passes the gate:
 
-1. K9a: shared widgets (text, buttons, popup, confirm, header) → `Widgets.kt`
+1. K9a: shared widgets (text, buttons, popup, confirm, header) → `Widgets.kt` — done
 2. K9b: saved state (colors, names, game, setup choices) → `Store.kt`
 3. K9c: setup screen
 4. K9d: menu, high roll, coin/dice, system actions
