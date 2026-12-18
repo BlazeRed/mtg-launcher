@@ -171,7 +171,7 @@ dialog are not in the mockups: same rules.
 - ✅ **T30 Square shapes.** Menu button, icon buttons and close "✕" square; icons with square caps
   and miter joins; block shadow on selected (`Ui.kt`, `MainActivity.kt`, `Icons.kt`,
   `Widgets.kt`). *Test:* no circular button left.
-- ⬜ **T31 `//` headers.** Only in `section()` (`Widgets.kt`).
+- ✅ **T31 `//` headers.** Only in `section()` (`Widgets.kt`).
 - ⬜ **T32 Default names `P1`…`P6`.** One function instead of the three copies (`TileView.kt`,
   `SeatMap.kt`, `PlayerScreen.kt`). *Test:* saved names are kept.
 - ⬜ **T33 Tile layout.** Mini map centered at the bottom, name top right (shrinks beside the
@@ -181,7 +181,7 @@ dialog are not in the mockups: same rules.
 - ⬜ **T34 Counter cells.** While counting: icon left, number right, full-height "−" strip; tap
   elsewhere in the cell = +1; at zero, centered as now. Remove `roundButton` (`PlayerScreen.kt`,
   `Widgets.kt`). *Test:* +1, -1, back to zero, also in portrait.
-- ⬜ **T35 Menu.** Labels `settings` and `exit`; game and system actions in three equal columns
+- ✅ **T35 Menu.** Labels `settings` and `exit`; game and system actions in three equal columns
   (`Menu.kt`). *Test:* long press still works.
 - ⬜ **T36 Docs.** New rules in `docs/DESIGN.md`, `CLAUDE.md`, `test/CHECKLIST.md`.
 - ⬜ **T37 Final check.** `./build.sh install`, checklist on the tablet and on a phone. Monospace

@@ -90,11 +90,15 @@ internal fun MainActivity.header(title: View, overlay: View): LinearLayout {
     val row = clear(LinearLayout.HORIZONTAL)
     row.gravity = Gravity.CENTER_VERTICAL
     row.addView(title, LinearLayout.LayoutParams(0, -2, 1f)) // own height: descenders not cut
+    row.addView(closeButton(overlay), LinearLayout.LayoutParams(Ui.dp(60f), Ui.dp(60f)))
+    return row
+}
+
+internal fun MainActivity.closeButton(overlay: View): View {
     val close = View(this)
     close.background = Icons.drawable(Icons.CLOSE, Ui.dp(60f), true)
     close.setOnClickListener { closePopup(overlay) }
-    row.addView(close, LinearLayout.LayoutParams(Ui.dp(60f), Ui.dp(60f)))
-    return row
+    return close
 }
 
 // ---- Widgets from tokens ----
@@ -114,7 +118,7 @@ internal fun sized(t: TextView, px: Float): TextView {
     return t
 }
 
-internal fun Context.section(s: String): TextView = text(s, Ui.SECTION, Ui.REGULAR, Ui.TEXT_DIM)
+internal fun Context.section(s: String): TextView = text("// $s", Ui.SECTION, Ui.REGULAR, Ui.TEXT_DIM)
 
 /**
  * Flat square button: white with black text and a block shadow when selected, SURFACE otherwise.

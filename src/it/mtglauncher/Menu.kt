@@ -16,6 +16,8 @@ private val random = Random()
 
 // ---- Menu ----
 
+private const val DIVIDER_MARGIN = 32f
+
 /**
  * Game menu, fixed toward the bottom long side. Left: game actions, dice, system actions.
  * Right: last die result, normal and upside down so both long sides can read it.
@@ -24,7 +26,7 @@ private val random = Random()
 internal fun MainActivity.showMenu() {
     val panel = page()
     val overlay = popup(panel, 0, table.width, table.height)
-    panel.addView(header(text("menu", Ui.TITLE, Ui.REGULAR, Ui.TEXT), overlay))
+    panel.addView(menuHeader(overlay))
 
     val body = clear(LinearLayout.HORIZONTAL)
     panel.addView(body, weighted(false, 1f))
@@ -33,7 +35,7 @@ internal fun MainActivity.showMenu() {
     val divider = View(this)
     divider.setBackgroundColor(Ui.DIVIDER)
     val dl = LinearLayout.LayoutParams(Ui.dp(Ui.STROKE), -1)
-    dl.rightMargin = Ui.dp(32f)
+    dl.rightMargin = Ui.dp(DIVIDER_MARGIN)
     dl.leftMargin = dl.rightMargin
     body.addView(divider, dl)
     val right = clear(LinearLayout.VERTICAL)
@@ -45,15 +47,17 @@ internal fun MainActivity.showMenu() {
     left.addView(section("game"), spaced())
     var row = clear(LinearLayout.HORIZONTAL)
     left.addView(row)
-    row.addView(action("new game", Icons.PLUS) { showSetup() })
-    row.addView(action("restart", Icons.RESTART) { showTable() })
+    row.addView(action("new game", Icons.PLUS) { showSetup() }, weighted(true, 1f))
+    row.addView(action("restart", Icons.RESTART) { showTable() }, weighted(true, 1f))
     row.addView(action("high roll", Icons.CROWN) {
         closePopup(overlay)
         highRoll()
-    })
+    }, weighted(true, 1f))
 
     left.addView(section("dice"), spaced())
     val dice = clear(LinearLayout.HORIZONTAL)
+    left.clipChildren = false // block shadow of the picked die
+    dice.clipChildren = false
     left.addView(dice, LinearLayout.LayoutParams(-1, Ui.dp(100f)))
     val sides = intArrayOf(2, 4, 6, 8, 10, 12, 20) // 2 = coin
     val icons = arrayOf(Icons.COIN, Icons.D4, Icons.D6, Icons.D8, Icons.D10, Icons.D12, Icons.D20)
@@ -83,27 +87,13 @@ internal fun MainActivity.showMenu() {
     left.addView(section("system"), spaced())
     row = clear(LinearLayout.HORIZONTAL)
     left.addView(row)
-    row.addView(holdAction("android settings", Icons.COG, Intent(Settings.ACTION_SETTINGS)))
-    row.addView(holdAction("exit to launcher", Icons.EXIT, otherLauncher()))
+    row.addView(holdAction("settings", Icons.COG, Intent(Settings.ACTION_SETTINGS)), weighted(true, 1f))
+    row.addView(holdAction("exit", Icons.EXIT, otherLauncher()), weighted(true, 1f))
     row.addView(action("reset all", Icons.BIN) {
         confirm("reset everything?",
             "Names, colors, counters and results are deleted, and the game ends. This cannot be undone.",
             "reset") { resetAll() }
-    })
-
-    // Signature at the bottom left, apart from the actions: mascot head, its name, the app.
-    left.addView(View(this), weighted(false, 1f))
-    row = clear(LinearLayout.HORIZONTAL)
-    row.gravity = Gravity.CENTER_VERTICAL
-    left.addView(row)
-    row.addView(Mascot(this, false), LinearLayout.LayoutParams(Ui.dp(72f), Ui.dp(72f)))
-    val sign = clear(LinearLayout.VERTICAL)
-    val gl = LinearLayout.LayoutParams(-2, -2)
-    gl.leftMargin = Ui.dp(16f)
-    row.addView(sign, gl)
-    sign.addView(text(Mascot.NAME, Ui.BODY, Ui.REGULAR, Ui.TEXT))
-    sign.addView(text("mtg launcher", Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM))
-    sign.addView(text("v" + versionName(), Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM))
+    }, weighted(true, 1f))
 }
 
 /** versionName from the manifest (the one place to bump it, with versionCode). */
@@ -141,13 +131,40 @@ private fun MainActivity.showResult(block: Array<TextView>, caption: String, val
     block[1].setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(if (value.length > 3) 64f else 160f).toFloat())
 }
 
-/** Icon in a ring with its label under it. */
+/**
+ * Title row, split like the body so the signature (mascot head, its name, the app) ends at the
+ * left column's edge, before the divider; close on the far right.
+ */
+private fun MainActivity.menuHeader(overlay: View): LinearLayout {
+    val header = clear(LinearLayout.HORIZONTAL)
+
+    val left = clear(LinearLayout.HORIZONTAL)
+    left.gravity = Gravity.CENTER_VERTICAL
+    header.addView(left, LinearLayout.LayoutParams(0, -2, 3f))
+    left.addView(text("menu", Ui.TITLE, Ui.REGULAR, Ui.TEXT), LinearLayout.LayoutParams(0, -2, 1f))
+    left.addView(Mascot(this, false), LinearLayout.LayoutParams(Ui.dp(72f), Ui.dp(72f)))
+    val sign = clear(LinearLayout.VERTICAL)
+    val gl = LinearLayout.LayoutParams(-2, -2)
+    gl.leftMargin = Ui.dp(16f)
+    left.addView(sign, gl)
+    sign.addView(text(Mascot.NAME, Ui.BODY, Ui.REGULAR, Ui.TEXT))
+    sign.addView(text("mtg launcher", Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM))
+    sign.addView(text("v" + versionName(), Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM))
+
+    header.addView(View(this), LinearLayout.LayoutParams(Ui.dp(2 * DIVIDER_MARGIN + Ui.STROKE), 0))
+    val right = clear(LinearLayout.HORIZONTAL)
+    right.gravity = Gravity.END
+    header.addView(right, LinearLayout.LayoutParams(0, -2, 1f))
+    right.addView(closeButton(overlay), LinearLayout.LayoutParams(Ui.dp(60f), Ui.dp(60f)))
+    return header
+}
+
+/** Icon in a square with its label under it. */
 private fun MainActivity.action(label: String, icon: Path, click: View.OnClickListener?): TextView {
     val t = text(label, Ui.BODY, Ui.REGULAR, Ui.TEXT)
     t.gravity = Gravity.CENTER
     t.setCompoundDrawables(null, Icons.drawable(icon, Ui.dp(80f), true), null, null)
     t.compoundDrawablePadding = Ui.dp(8f)
-    t.setPadding(0, 0, Ui.dp(40f), 0)
     if (click != null) t.setOnClickListener(click)
     return t
 }
@@ -172,10 +189,9 @@ private fun MainActivity.otherLauncher(): Intent? {
 private fun MainActivity.holdAction(label: String, icon: Path, intent: Intent?): LinearLayout {
     val box = clear(LinearLayout.VERTICAL)
     box.gravity = Gravity.CENTER_HORIZONTAL
-    box.setPadding(0, 0, Ui.dp(40f), 0)
     val t = action(label, icon, null)
-    t.setPadding(0, 0, 0, 0)
-    val caption = text("hold to open", Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM)
+    val caption = text("(hold)", Ui.CAPTION, Ui.REGULAR, Ui.TEXT_DIM)
+    caption.gravity = Gravity.CENTER
     t.setOnLongClickListener {
         try {
             if (intent == null) throw ActivityNotFoundException()
