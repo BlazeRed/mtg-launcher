@@ -93,7 +93,7 @@ Order, smallest risk first. Each one is its own commit and passes the gate:
 3. K9c: setup screen — done
 4. K9d: menu, high roll, coin/dice, system actions — done
 5. K9e: keypad — done
-6. K9f: player screen, moved as it is
+6. K9f: player screen, moved as it is — done
 7. K9g: `showPlayer` (231 lines) broken into one function per section
 
 `MainActivity` ends with lifecycle, window flags and navigation between screens.
